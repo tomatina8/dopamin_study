@@ -75,6 +75,7 @@ export const SUBJECT_META = {
 export function resolveDataRoot() {
   const candidates = [
     process.env.DOPABEN_DATA_ROOT,
+    path.join(process.cwd(), 'public'),
     path.join(PROJECT_ROOT, 'public'),
     path.resolve(PROJECT_ROOT, '../dopaben-all-in-one-cloudflare-pagesV1.0'),
   ].filter(Boolean);

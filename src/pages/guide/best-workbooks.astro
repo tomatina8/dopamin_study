@@ -1,27 +1,26 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PrNotice from '../../components/PrNotice.astro';
-import AffiliateCard from '../../components/AffiliateCard.astro';
 ---
 <BaseLayout
-  title="中学生向けおすすめ通信教育・問題集の選び方（テンプレート）"
-  description="ドパ勉と併用しやすい中学生向け通信教育・映像授業・問題集の選び方を目的別に比較するテンプレートページです。"
+  title="中学生向けおすすめ通信教育・問題集の選び方（目的別ガイド）"
+  description="無料の学習アプリ「ドパ勉」と併用しやすい中学生向け通信教育・映像授業・問題集の選び方を目的別にわかりやすく整理しました。"
   canonicalPath="/guide/best-workbooks/"
 >
   <nav class="breadcrumb" aria-label="パンくずリスト">
     <a href="/">ホーム</a> <span>/</span> <a href="/guide/">教材ガイド</a> <span>/</span> <span>通信教育・問題集の選び方</span>
   </nav>
 
-  <!-- 必須：景品表示法（ステマ規制）に基づくPR表記 -->
+  <!-- 景品表示法（ステマ規制）に基づくPR表記 -->
   <PrNotice />
 
   <h1>中学生向けおすすめ通信教育・問題集の選び方</h1>
   <p style="color:#475569;">
-    ※このページはアフィリエイト記事用のテンプレートです。ASP（A8.net / もしもアフィリエイト / バリューコマース等）で提携承認を得た後、各カードの商品情報・料金・リンク先を公式の最新情報に差し替えて公開してください。
+    無料の学習アプリ「ドパ勉」で日々の基礎演習を続けながら、定期テストや高校入試の得点力をさらに伸ばすための教材選びのポイントを目的別にまとめました。
   </p>
 
   <section class="card">
-    <h2 style="margin-top:0; font-size:1.15rem;">タイプ別の選び方（比較表テンプレート）</h2>
+    <h2 style="margin-top:0; font-size:1.15rem;">タイプ別の選び方（比較表）</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -52,28 +51,21 @@ import AffiliateCard from '../../components/AffiliateCard.astro';
     </div>
   </section>
 
-  <!-- ▼ ASP提携後にリンクURLと紹介文を実データへ差し替えてください -->
-  <AffiliateCard
-    badge="PR・映像授業（差し替え枠1）"
-    title="[サービス名A：例 映像授業サービス]"
-    summary="全教科の単元動画が見放題のオンライン学習サービス。部活で忙しい中学生でも、苦手な単元だけを短時間で復習できます。"
-    points={[
-      '【要確認】月額料金・無料体験期間は公式サイトの最新表記を記載してください',
-      '【要確認】対象学年・対応教科を正確に記載してください',
-    ]}
-    ctaLabel="公式サイトで詳細を見る"
-    affiliateUrl="https://example.com/replace-with-asp-link-a"
-  />
+  <section class="card">
+    <h2 style="margin-top:0; font-size:1.15rem;">失敗しない3つのチェックポイント</h2>
+    <ol style="margin:0; padding-left:20px;">
+      <li style="margin-bottom:8px;"><strong>学校で使っている教科書に対応しているか</strong>：英語・理科・社会は教科書会社によって単元の順序が異なるため、準拠教材か確認しましょう。</li>
+      <li style="margin-bottom:8px;"><strong>部活や習い事と両立できる1回あたりの学習時間か</strong>：1回10〜15分で完結する設計の教材ほど継続しやすくなります。</li>
+      <li><strong>無料体験や資料請求で本人の相性を試せるか</strong>：契約前に実際の画面や解説のわかりやすさを親子で確認しておくのが安心です。</li>
+    </ol>
+  </section>
 
-  <AffiliateCard
-    badge="PR・通信教育（差し替え枠2）"
-    title="[サービス名B：例 タブレット通信教育]"
-    summary="学校の教科書に合わせたカリキュラムで、定期テスト対策から高校入試対策まで一貫して取り組める通信教育です。"
-    points={[
-      '【要確認】資料請求・無料体験の条件を公式サイトに合わせて記載してください',
-      '【要確認】「最安」「No.1」などの表現は客観的根拠がない限り使用しないでください（景品表示法）',
-    ]}
-    ctaLabel="無料で資料請求・体験を見る"
-    affiliateUrl="https://example.com/replace-with-asp-link-b"
-  />
+  <!-- ▼ ASP提携承認後に AffiliateCard をここへ追加して正規リンクを設置してください -->
+  <section class="card" style="background:#eff6ff; border-color:#bfdbfe;">
+    <h2 style="margin:0 0 6px; font-size:1.1rem;">まずは無料で基礎単元を確認する</h2>
+    <p style="margin:0 0 12px; color:#1e3a8a; font-size:0.94rem;">
+      どの単元が苦手かわからない場合は、ドパ勉の全96単元解説からつまずきやすい分野をチェックしてみてください。
+    </p>
+    <a class="btn-primary" href="/study/">全96単元の要点解説を見る →</a>
+  </section>
 </BaseLayout>

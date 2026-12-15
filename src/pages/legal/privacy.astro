@@ -1,5 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// ▼ 作成したGoogleフォームのURL（https://docs.google.com/forms/d/e/.../viewform）をここへ貼り付けてください
+const CONTACT_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd064XsQ7dzOYAMbdZEjMZc4OHZ6iI9ueP21NiUZxkUzy2qJg/viewform';
+const hasFormUrl = CONTACT_FORM_URL.startsWith('https://');
 ---
 <BaseLayout
   title="プライバシーポリシー・外部送信規律に基づく公表"
@@ -11,14 +15,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   </nav>
 
   <h1>プライバシーポリシー・外部送信規律に基づく公表</h1>
-  <p style="font-size:0.88rem; color:#64748b;">
-    ※公開前に <code>[運営者名・屋号]</code>・<code>[お問い合わせメールアドレス]</code>・<code>[制定日]</code> を実際の情報へ書き換え、導入していない外部サービス行は削除してください。
-  </p>
 
   <section class="card">
     <h2 style="margin-top:0;">1. 基本方針</h2>
     <p>
-      [運営者名・屋号]（以下「当サイト運営者」）は、学習サイト「ドパ勉」（以下「当サイト」）における利用者のプライバシーを尊重し、個人情報の保護に関する法律（個人情報保護法）その他の関係法令を遵守して適切に取り扱います。
+      とま（以下「当サイト運営者」）は、学習サイト「ドパ勉」（以下「当サイト」）における利用者のプライバシーを尊重し、個人情報の保護に関する法律（個人情報保護法）その他の関係法令を遵守して適切に取り扱います。
     </p>
   </section>
 
@@ -34,7 +35,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   <section class="card">
     <h2 style="margin-top:0;">3. 電気通信事業法（外部送信規律）に基づく公表事項</h2>
     <p>
-      当サイトでは、アクセス解析およびアフィリエイト広告の効果測定のため、以下の外部事業者へ利用者に関する情報を送信する場合があります。利用者はブラウザ設定により Cookie を無効化することができます。
+      当サイトでは、サイト配信・アクセス解析およびアフィリエイト広告の効果測定のため、以下の外部事業者へ利用者に関する情報を送信する場合があります。利用者はブラウザ設定により Cookie を無効化することができます。
     </p>
     <div class="table-wrap">
       <table>
@@ -47,19 +48,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </thead>
         <tbody>
           <tr>
-            <td>Google LLC（Google アナリティクス 4）<br /><small>※導入する場合</small></td>
-            <td>閲覧URL、リファラ、端末・ブラウザ情報、IPアドレス、Cookie識別子</td>
-            <td>当サイトの利用状況の計測・学習コンテンツの改善</td>
-          </tr>
-          <tr>
-            <td>アフィリエイト・サービス・プロバイダ（ASP）各社<br /><small>※提携するASP名を具体的に記載（例：株式会社ファンコミュニケーションズ / A8.net 等）</small></td>
-            <td>クリック日時、閲覧URL、Cookie識別子、成果発生に関する識別情報</td>
-            <td>広告クリックから申込までの成果計測および不正防止</td>
-          </tr>
-          <tr>
-            <td>Cloudflare, Inc.（Cloudflare Pages / Workers）</td>
+            <td>Cloudflare, Inc.（Cloudflare Workers / Pages）</td>
             <td>IPアドレス、リクエストヘッダ、アクセス日時</td>
             <td>Webサイトの配信、セキュリティ保護、障害対応</td>
+          </tr>
+          <tr>
+            <td>Google LLC（Google フォーム）</td>
+            <td>お問い合わせフォームに入力された情報、送信日時</td>
+            <td>お問い合わせの受付および返信対応</td>
+          </tr>
+          <tr>
+            <td>アフィリエイト・サービス・プロバイダ（ASP）各社<br /><small>※提携後に利用するASP名（例：株式会社ファンコミュニケーションズ / A8.net 等）を明記してください</small></td>
+            <td>クリック日時、閲覧URL、Cookie識別子、成果発生に関する識別情報</td>
+            <td>広告クリックから申込までの成果計測および不正防止</td>
           </tr>
         </tbody>
       </table>
@@ -76,9 +77,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   <section class="card">
     <h2 style="margin-top:0;">5. お問い合わせ窓口</h2>
     <p style="margin:0;">
-      運営者：[運営者名・屋号]<br />
-      連絡先：[お問い合わせメールアドレス または お問い合わせフォームURL]<br />
-      制定日：[YYYY年MM月DD日]
+      運営者：とま<br />
+      連絡先：{hasFormUrl ? (
+        <a href={CONTACT_FORM_URL} target="_blank" rel="noopener noreferrer">お問い合わせフォーム（Googleフォーム）</a>
+      ) : (
+        <span>お問い合わせフォーム（準備中）</span>
+      )}<br />
+      制定日：2026年12月15日
     </p>
   </section>
 </BaseLayout>

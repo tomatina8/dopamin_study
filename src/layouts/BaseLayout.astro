@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { title, description, canonicalPath, jsonLd } = Astro.props;
-const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://dopaben.pages.dev';
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://dopamin-study.tomatocraft8.workers.dev';
 const canonicalUrl = canonicalPath ? `${siteOrigin}${canonicalPath}` : Astro.url.href;
 const fullTitle = `${title} | ドパ勉 学習解説`;
 ---
