@@ -1,31 +1,39 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PrNotice from '../../components/PrNotice.astro';
-import AffiliateCard from '../../components/AffiliateCard.astro';
-
-/**
- * ▼ A8.net「広告リンク作成」→「テキスト広告」の href="https://px.a8.net/..." のURL部分だけを
- *    それぞれの '' の中に貼り付けてください。
- *    （未入力の項目は自動で非表示になるため、準備できた案件から順に公開できます）
- */
-const A8_LINKS = {
-  studysapuri: '<a href="https://px.a8.net/svt/ejp?a8mat=4BIRAJ+1NJD9U+36T2+TTDZ5" rel="nofollow">
-<img border="0" width="468" height="60" alt="" src="https://www28.a8.net/svt/bgt?aid=261215659100&wid=001&eno=01&mid=s00000014879005008000&mc=1"></a>
-<img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BIRAJ+1NJD9U+36T2+TTDZ5" alt="">', // スタディサプリ中学講座（s00000014879005）
-  dekitasu: '<a href="https://px.a8.net/svt/ejp?a8mat=4BIRAJ+1ELV76+2MJW+HYV1E" rel="nofollow">小中学生対象の通信教育【デキタス】誕生♪</a>
-<img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIRAJ+1ELV76+2MJW+HYV1E" alt="">',    // デキタス（s00000012254003）
-  tintoru: '<a href="https://px.a8.net/svt/ejp?a8mat=4BIRAJ+1KK78Y+4GSM+BXIYP" rel="nofollow">
-<img border="0" width="728" height="90" alt="" src="https://www27.a8.net/svt/bgt?aid=261215659095&wid=001&eno=01&mid=s00000020839002004000&mc=1"></a>
-<img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BIRAJ+1KK78Y+4GSM+BXIYP" alt="">',     // ティントル（s00000020839002）
-};
-
-const hasAnyLink = Object.values(A8_LINKS).some((u) => u.startsWith('https://'));
 ---
 <BaseLayout
   title="中学生向けおすすめ通信教育・オンライン教材の選び方｜ドパ勉併用ガイド"
   description="無料の学習アプリ「ドパ勉」と相性の良い中学生向け映像授業・タブレット通信教育・オンライン個別指導の選び方を目的別にまとめました。"
   canonicalPath="/guide/best-workbooks/"
 >
+  <style>
+    .a8-banner-wrap {
+      text-align: center;
+      margin: 14px 0 10px;
+      overflow-x: auto;
+    }
+    .a8-banner-wrap a img {
+      max-width: 100%;
+      height: auto;
+      display: inline-block;
+      border-radius: 6px;
+    }
+    .a8-text-cta {
+      margin: 14px 0 10px;
+      padding: 12px 16px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .a8-text-cta a {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+  </style>
+
   <nav class="breadcrumb" aria-label="パンくずリスト">
     <a href="/">ホーム</a> <span>/</span> <a href="/guide/">教材ガイド</a> <span>/</span> <span>通信教育・オンライン教材の選び方</span>
   </nav>
@@ -74,61 +82,70 @@ const hasAnyLink = Object.values(A8_LINKS).some((u) => u.startsWith('https://'))
     </div>
   </section>
 
-  {A8_LINKS.studysapuri.startsWith('https://') && (
-    <AffiliateCard
-      badge="PR・映像授業（リクルート）"
-      title="スタディサプリ中学講座"
-      summary="プロ講師によるわかりやすい映像授業と演習問題で、予習・定期テスト対策・高校入試対策まで幅広くカバーできるオンライン学習サービスです。"
-      points={[
-        '苦手な単元だけを選んで短時間でピンポイント復習できる',
-        'スマホ・タブレット・PCからいつでも受講でき、部活と両立しやすい',
-        'ドパ勉の無料演習アプリと組み合わせることで「理解→反復」の流れが作れる',
-      ]}
-      ctaLabel="スタディサプリ中学講座の公式サイトを見る"
-      affiliateUrl={A8_LINKS.studysapuri}
-      caution="※最新の月額料金・無料体験の有無やキャンペーン条件は必ず公式サイトでご確認ください。"
-    />
-  )}
+  <!-- 1. スタディサプリ中学講座 -->
+  <section class="card" style="border-left: 4px solid #2563eb;">
+    <span class="badge">PR・映像授業（リクルート）</span>
+    <h2 style="margin: 6px 0 8px; font-size: 1.2rem;">スタディサプリ中学講座</h2>
+    <p style="margin: 0 0 10px; color: #334155;">
+      プロ講師によるわかりやすい映像授業と演習問題で、予習・定期テスト対策・高校入試対策まで幅広くカバーできるオンライン学習サービスです。
+    </p>
+    <ul style="margin: 0 0 12px; padding-left: 20px;">
+      <li>苦手な単元だけを選んで短時間でピンポイント復習できる</li>
+      <li>スマホ・タブレット・PCからいつでも受講でき、部活と両立しやすい</li>
+      <li>ドパ勉の無料演習アプリと組み合わせることで「理解→反復」の流れが作れる</li>
+    </ul>
+    <div class="a8-banner-wrap">
+      <a href="https://px.a8.net/svt/ejp?a8mat=4BIRAJ+1NJD9U+36T2+TTDZ5" rel="nofollow">
+<img border="0" width="468" height="60" alt="" src="https://www28.a8.net/svt/bgt?aid=261215659100&wid=001&eno=01&mid=s00000014879005008000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BIRAJ+1NJD9U+36T2+TTDZ5" alt="">
+    </div>
+    <p style="margin: 8px 0 0; font-size: 0.78rem; color: #64748b;">
+      ※最新の月額料金・無料体験の有無やキャンペーン条件は必ず公式サイトでご確認ください。
+    </p>
+  </section>
 
-  {A8_LINKS.dekitasu.startsWith('https://') && (
-    <AffiliateCard
-      badge="PR・タブレット通信教育（城南進学研究社）"
-      title="デキタス（小中学生向けオンライン学習）"
-      summary="進学塾グループ（城南進学研究社）が開発した、タブレット・PC対応の通信教育。学校の教科書に合わせたスモールステップで基礎から楽しく学べます。"
-      points={[
-        '1回あたりの学習がコンパクトで、勉強の習慣づくりに向いている',
-        'さかのぼり学習・さきどり学習で苦手分野の穴を埋めやすい',
-        'ドパ勉のクイズ演習と相性がよく、反復学習を継続しやすい',
-      ]}
-      ctaLabel="デキタスの公式サイトを見る"
-      affiliateUrl={A8_LINKS.dekitasu}
-      caution="※最新の月額料金・無料体験の有無や対応環境は必ず公式サイトでご確認ください。"
-    />
-  )}
+  <!-- 2. デキタス -->
+  <section class="card" style="border-left: 4px solid #2563eb;">
+    <span class="badge">PR・タブレット通信教育（城南進学研究社）</span>
+    <h2 style="margin: 6px 0 8px; font-size: 1.2rem;">デキタス（小中学生向けオンライン学習）</h2>
+    <p style="margin: 0 0 10px; color: #334155;">
+      進学塾グループ（城南進学研究社）が開発した、タブレット・PC対応の通信教育。学校の教科書に合わせたスモールステップで基礎から楽しく学べます。
+    </p>
+    <ul style="margin: 0 0 12px; padding-left: 20px;">
+      <li>1回あたりの学習がコンパクトで、勉強の習慣づくりに向いている</li>
+      <li>さかのぼり学習・さきどり学習で苦手分野の穴を埋めやすい</li>
+      <li>ドパ勉のクイズ演習と相性がよく、反復学習を継続しやすい</li>
+    </ul>
+    <div class="a8-text-cta">
+      <a href="https://px.a8.net/svt/ejp?a8mat=4BIRAJ+1ELV76+2MJW+HYV1E" rel="nofollow">小中学生対象の通信教育【デキタス】誕生♪</a>
+<img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIRAJ+1ELV76+2MJW+HYV1E" alt="">
+    </div>
+    <p style="margin: 8px 0 0; font-size: 0.78rem; color: #64748b;">
+      ※最新の月額料金・無料体験の有無や対応環境は必ず公式サイトでご確認ください。
+    </p>
+  </section>
 
-  {A8_LINKS.tintoru.startsWith('https://') && (
-    <AffiliateCard
-      badge="PR・オンライン個別指導"
-      title="ティントル（不登校専門オンライン個別指導）"
-      summary="自宅から自分のペースで学べるオンライン個別指導サービス。一人ひとりの学習状況やペースに合わせて、無理なく学習習慣と基礎学力を整えられます。"
-      points={[
-        '通塾の負担なく、自宅からオンラインで個別サポートを受けられる',
-        '学校の進度にとらわれず、必要な単元からじっくり取り組める',
-        'ドパ勉の無料アプリと併用して、自分のペースで少しずつ自信をつけられる',
-      ]}
-      ctaLabel="ティントルの公式サイトを見る"
-      affiliateUrl={A8_LINKS.tintoru}
-      caution="※最新の指導コース・料金・相談方法は必ず公式サイトでご確認ください。"
-    />
-  )}
-
-  {!hasAnyLink && (
-    <section class="card" style="background:#f8fafc;">
-      <p style="margin:0; font-size:0.9rem; color:#475569;">
-        ※各サービスの公式リンクは現在準備中です。先にドパ勉の無料単元解説をご活用ください。
-      </p>
-    </section>
-  )}
+  <!-- 3. ティントル -->
+  <section class="card" style="border-left: 4px solid #2563eb;">
+    <span class="badge">PR・オンライン個別指導</span>
+    <h2 style="margin: 6px 0 8px; font-size: 1.2rem;">ティントル（不登校専門オンライン個別指導）</h2>
+    <p style="margin: 0 0 10px; color: #334155;">
+      自宅から自分のペースで学べるオンライン個別指導サービス。一人ひとりの学習状況やペースに合わせて、無理なく学習習慣と基礎学力を整えられます。
+    </p>
+    <ul style="margin: 0 0 12px; padding-left: 20px;">
+      <li>通塾の負担なく、自宅からオンラインで個別サポートを受けられる</li>
+      <li>学校の進度にとらわれず、必要な単元からじっくり取り組める</li>
+      <li>ドパ勉の無料アプリと併用して、自分のペースで少しずつ自信をつけられる</li>
+    </ul>
+    <div class="a8-banner-wrap">
+      <a href="https://px.a8.net/svt/ejp?a8mat=4BIRAJ+1KK78Y+4GSM+BXIYP" rel="nofollow">
+<img border="0" width="728" height="90" alt="" src="https://www27.a8.net/svt/bgt?aid=261215659095&wid=001&eno=01&mid=s00000020839002004000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BIRAJ+1KK78Y+4GSM+BXIYP" alt="">
+    </div>
+    <p style="margin: 8px 0 0; font-size: 0.78rem; color: #64748b;">
+      ※最新の指導コース・料金・相談方法は必ず公式サイトでご確認ください。
+    </p>
+  </section>
 
   <section class="card" style="background:#eff6ff; border-color:#bfdbfe;">
     <h2 style="margin:0 0 6px; font-size:1.1rem;">まずは無料で基礎単元を確認する</h2>
