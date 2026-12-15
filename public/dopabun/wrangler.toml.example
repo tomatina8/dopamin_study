@@ -1,0 +1,20 @@
+# ドパブン (DOPABUN) - Cloudflare Pages 設定ファイル
+# 1. DOPABUN_PRESENCE (任意): 教師用リアルタイムオンライン人数モニター用 KV
+# 2. DOPABUN_PUSH (バックグラウンド通知用): Web Push 購読情報・指定時刻・最終実施日を保存する KV
+#    ※ worker-push-cron/wrangler.toml にも同じ KV Namespace ID と VAPID 環境変数を設定してください。
+
+name = "dopabun"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "."
+
+# [[kv_namespaces]]
+# binding = "DOPABUN_PRESENCE"
+# id = "YOUR_PRESENCE_KV_NAMESPACE_ID"
+
+# [[kv_namespaces]]
+# binding = "DOPABUN_PUSH"
+# id = "YOUR_DOPABUN_PUSH_KV_NAMESPACE_ID"
+
+# [[kv_namespaces]]
+# binding = "DOPABUN_RANKING" # 未設定時は DOPABUN_PRESENCE を自動共有
+# id = "YOUR_RANKING_KV_NAMESPACE_ID"

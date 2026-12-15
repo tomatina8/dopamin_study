@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ドパ勉シリーズ｜中学5教科・高校入試完全攻略</title>
+  <meta name="description" content="ドパタン・ドパブン・ドパスウ・ドパリカ・ドパシャカイの5教科学習アプリへすぐアクセスできる総合ポータル。">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --radius: 20px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5, #0891b2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .filter-pill:hover { border-color: #93c5fd; color: var(--brand); }
+    .filter-pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 48%, #0284c7 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 26px 24px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: rgba(241, 245, 249, 0.94);
+      max-width: 720px;
+    }
+    .hero-stats {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 6px 0 14px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .section-head span {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .app-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--accent, #2563eb);
+    }
+    .app-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.12);
+      border-color: var(--accent-soft, #93c5fd);
+    }
+    .app-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .app-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--accent-bg, #eff6ff);
+      color: var(--accent, #2563eb);
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .app-name {
+      font-size: 1.18rem;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.25;
+    }
+    .app-en {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .subject-badge {
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-bg, #eff6ff);
+      color: var(--accent, #2563eb);
+      white-space: nowrap;
+    }
+    .app-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: #334155;
+      flex: 1;
+    }
+    .app-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .app-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+    }
+    .app-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent, #2563eb);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.88rem;
+    }
+    .app-url {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.88;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 62%;
+    }
+
+    .routine-card {
+      margin-top: 26px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .routine-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .routine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .routine-step {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .routine-step strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+    .routine-step p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 10px 14px; }
+      .container { padding: 14px 14px 36px; }
+      .hero { padding: 20px 18px; border-radius: 20px; }
+      .apps-grid { grid-template-columns: 1fr; }
+    }
+
+    .app-install-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      margin-left: 6px;
+    }
+    .hub-install-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .hub-install-btn {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: #1e3a8a;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+    .hub-launch-note {
+      font-size: 0.76rem;
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .install-guide-card {
+      margin-top: 26px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 76px;
+    }
+    .install-guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .install-guide-head h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .install-guide-sub {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .device-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .device-tab {
+      border: 1.5px solid var(--line);
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 8px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .device-tab:hover { border-color: #93c5fd; color: var(--brand); }
+    .device-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+    .device-you-badge {
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .device-tab.active .device-you-badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+    .device-panel { display: none; }
+    .device-panel.active { display: block; }
+    .install-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .install-step {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .install-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 900;
+      margin-right: 6px;
+    }
+    .install-step strong {
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .install-step p {
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+      color: #475569;
+      line-height: 1.6;
+    }
+    .install-tip {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 0.8rem;
+      color: #1e3a8a;
+      line-height: 1.6;
+    }
+    .install-tip.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .hub-guide-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      transition: background 0.15s ease;
+    }
+    .hub-guide-link:hover { background: rgba(255, 255, 255, 0.26); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#ffffff"/>
+          </svg>
+        </span>
+        <span>ドパ勉シリーズ</span>
+        <span class="brand-sub">5教科ポータル</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <div class="quick-pills" role="tablist" aria-label="教科フィルター">
+          <button type="button" class="filter-pill active" data-filter="all">すべて (5)</button>
+          <button type="button" class="filter-pill" data-filter="eng">英語 (2)</button>
+          <button type="button" class="filter-pill" data-filter="math">数学</button>
+          <button type="button" class="filter-pill" data-filter="sci">理科</button>
+          <button type="button" class="filter-pill" data-filter="soc">社会</button>
+        </div>
+        <button type="button" id="hub-open-teacher-btn" class="teacher-subtle-btn" title="教師用モニター" aria-label="教師用モニター">🔒 教師</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-eyebrow">高校入試 5教科ワンストップ学習</span>
+      <h1>中学5教科を、毎日楽しく一気に攻略。</h1>
+      <p>
+        英単語・英文法・数学・理科・社会の全5アプリをワンタップで切り替え。<br>
+        「今日の5問／10問」・アニメーション図解・対話型解説動画・ワンタップ用語辞典で、スキマ時間から本格入試対策まで完結します。
+      </p>
+      <div class="hub-install-bar">
+        <button type="button" id="hub-install-btn" class="hub-install-btn">📲 ドパ勉アプリをインストール</button>
+        <a href="#install-guide" class="hub-guide-link">📖 機種別アプリ化ガイドを見る ↓</a>
+        <span id="hub-launch-note" class="hub-launch-note">✨ オールインワン統合版：この1アプリをホーム画面に追加するだけで、全5教科がアプリ内でシームレスに完結します！</span>
+      </div>
+      <div class="hero-stats">
+        <span>📱 スマホ・タブレット・PC完全対応</span>
+        <span>🎬 解説動画 100本収録</span>
+        <span>🏆 オンラインランキング対応</span>
+      </div>
+    
+      <div class="hub-action-bar">
+        <button type="button" id="hub-open-ranking-btn" class="hub-action-btn primary">🏆 総合・教科別ランキング</button>
+        <a href="./mock-exam.html" class="hub-action-btn mock">📝 5教科ミニ模試</a>
+        <a href="./battle.html" class="hub-action-btn battle">⚔️ 60秒アタック &amp; ボス戦</a>
+        <button type="button" id="hub-open-bookmarks-btn" class="hub-action-btn">⭐ マイ苦手帳</button>
+        <button type="button" id="hub-open-transfer-btn" class="hub-action-btn">🔄 データ引き継ぎ</button>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>📚 アプリを選んで学習スタート</h2>
+      <span id="visible-count">全5アプリを表示中</span>
+    </div>
+
+    <section id="hub-motivation-dashboard" class="mot-dashboard" aria-label="今日のドパ勉モチベーションダッシュボード"></section>
+
+    <section class="apps-grid" id="apps-grid">
+      <!-- 1. ドパタン -->
+      <a class="app-card" data-cat="eng" href="./dopatan/" style="--accent:#f59e0b; --accent-soft:#fcd34d; --accent-bg:#fef3c7;">
+        <div class="app-card-top">
+          <div class="app-title-wrap">
+            <div class="app-icon">⚡</div>
+            <div>
+              <h3 class="app-name">ドパタン</h3>
+              <div class="app-en">DOPATAN</div>
+            </div>
+          </div>
+          <span class="subject-badge">英単語</span>
+        </div>
+        <p class="app-desc">中学〜高校入試の重要英単語2,620語をテンポよく攻略。苦手単語の自動出題「今日の10問」、単語図鑑、前置詞イメージ図解、英語音声発音つき。</p>
+        <div class="app-tags">
+          <span class="app-tag">2,620語クイズ</span>
+          <span class="app-tag">前置詞イメージ</span>
+          <span class="app-tag">単語図鑑・発音</span>
+        </div>
+        <div class="app-cta">
+          <span>アプリを開く →</span>
+          <span class="app-url">/dopatan/</span>
+        </div>
+      </a>
+
+      <!-- 2. ドパブン -->
+      <a class="app-card" data-cat="eng" href="./dopabun/" style="--accent:#2563eb; --accent-soft:#93c5fd; --accent-bg:#dbeafe;">
+        <div class="app-card-top">
+          <div class="app-title-wrap">
+            <div class="app-icon">✍️</div>
+            <div>
+              <h3 class="app-name">ドパブン</h3>
+              <div class="app-en">DOPABUN</div>
+            </div>
+          </div>
+          <span class="subject-badge">英語文法</span>
+        </div>
+        <p class="app-desc">中学3年間の英文法を単元別に完全整理。対話型解説動画（MP4）、品詞の役割ガイド、総演習問題、自由英作文のAI英文添削まで搭載。</p>
+        <div class="app-tags">
+          <span class="app-tag">25本解説動画</span>
+          <span class="app-tag">AI英文添削</span>
+          <span class="app-tag">総演習問題</span>
+        </div>
+        <div class="app-cta">
+          <span>アプリを開く →</span>
+          <span class="app-url">/dopabun/</span>
+        </div>
+      </a>
+
+      <!-- 3. ドパスウ -->
+      <a class="app-card" data-cat="math" href="./dopasuu/" style="--accent:#4f46e5; --accent-soft:#a5b4fc; --accent-bg:#e0e7ff;">
+        <div class="app-card-top">
+          <div class="app-title-wrap">
+            <div class="app-icon">📐</div>
+            <div>
+              <h3 class="app-name">ドパスウ</h3>
+              <div class="app-en">DOPASUU</div>
+            </div>
+          </div>
+          <span class="subject-badge">中学数学</span>
+        </div>
+        <p class="app-desc">全24単元・基礎〜入試発展826問を収録。公式・定理マップ、ワンタップ数学用語辞典、アニメーション図解＆解説動画、手書きノートの写真AI添削に対応。</p>
+        <div class="app-tags">
+          <span class="app-tag">全24単元・826問</span>
+          <span class="app-tag">用語ワンタップ辞書</span>
+          <span class="app-tag">手書き答案AI添削</span>
+        </div>
+        <div class="app-cta">
+          <span>アプリを開く →</span>
+          <span class="app-url">/dopasuu/</span>
+        </div>
+      </a>
+
+      <!-- 4. ドパリカ -->
+      <a class="app-card" data-cat="sci" href="./doparika/" style="--accent:#0891b2; --accent-soft:#67e8f9; --accent-bg:#cffafe;">
+        <div class="app-card-top">
+          <div class="app-title-wrap">
+            <div class="app-icon">🧪</div>
+            <div>
+              <h3 class="app-name">ドパリカ</h3>
+              <div class="app-en">DOPARIKA</div>
+            </div>
+          </div>
+          <span class="subject-badge">中学理科</span>
+        </div>
+        <p class="app-desc">物理・化学・生物・地学の全24単元を「定義と理屈」で理解。66種の正確なアニメーション図解、598語ワンタップ用語辞典、解説動画＆総演習つき。</p>
+        <div class="app-tags">
+          <span class="app-tag">66種アニメ図解</span>
+          <span class="app-tag">598語用語辞典</span>
+          <span class="app-tag">25本解説動画</span>
+        </div>
+        <div class="app-cta">
+          <span>アプリを開く →</span>
+          <span class="app-url">/doparika/</span>
+        </div>
+      </a>
+
+      <!-- 5. ドパシャカイ -->
+      <a class="app-card" data-cat="soc" href="./dopashakai/" style="--accent:#059669; --accent-soft:#6ee7b7; --accent-bg:#d1fae5;">
+        <div class="app-card-top">
+          <div class="app-title-wrap">
+            <div class="app-icon">🌏</div>
+            <div>
+              <h3 class="app-name">ドパシャカイ</h3>
+              <div class="app-en">DOPASHAKAI</div>
+            </div>
+          </div>
+          <span class="subject-badge">中学社会</span>
+        </div>
+        <p class="app-desc">地理・歴史・公民の全24単元を因果関係で整理。568語ワンタップ用語辞典（マイドパシャカイ）、アニメーション図解、解説動画、入試実戦演習を収録。</p>
+        <div class="app-tags">
+          <span class="app-tag">地理・歴史・公民</span>
+          <span class="app-tag">568語用語辞典</span>
+          <span class="app-tag">25本解説動画</span>
+        </div>
+        <div class="app-cta">
+          <span>アプリを開く →</span>
+          <span class="app-url">/dopashakai/</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="routine-card">
+      <h3>🔥 おすすめ！毎日15分の5教科ルーティン</h3>
+      <div class="routine-grid">
+        <div class="routine-step">
+          <strong>STEP 1：ウォーミングアップ（3分）</strong>
+          <p>「ドパタン」の今日の10問で英語の語彙力を毎日キープ。</p>
+        </div>
+        <div class="routine-step">
+          <strong>STEP 2：苦手単元を5問だけ（6分）</strong>
+          <p>ドパブン・ドパスウ・ドパリカ・ドパシャカイの「今日の5問」で弱点をピンポイント補強。</p>
+        </div>
+        <div class="routine-step">
+          <strong>STEP 3：図解＆動画でスッキリ理解（6分）</strong>
+          <p>間違えた単元はアニメーション図解・解説動画・ワンタップ用語辞典でその場で復習。</p>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="install-guide-card" id="install-guide">
+      <div class="install-guide-head">
+        <h3>📲 機種別：アプリ化（ホーム画面に追加）の詳しい手順</h3>
+        <span style="font-size:0.76rem;font-weight:800;color:#2563eb;">フルスクリーン表示・高速起動・オフライン対応</span>
+      </div>
+      <p class="install-guide-sub">
+        ドパ勉シリーズはストア不要でスマホ・タブレット・PCのホーム画面に追加し、普通のアプリと同じように使えます。お使いの機種を選んで手順を確認してください。
+      </p>
+
+      <div class="device-tabs" role="tablist" aria-label="機種選択">
+        <button type="button" class="device-tab" data-device="ios">🍎 iPhone / iPad</button>
+        <button type="button" class="device-tab" data-device="android">🤖 Android</button>
+        <button type="button" class="device-tab" data-device="windows">🪟 Windows PC</button>
+        <button type="button" class="device-tab" data-device="mac">💻 Mac</button>
+        <button type="button" class="device-tab" data-device="chromebook">🏫 Chromebook</button>
+      </div>
+
+      <!-- iOS / iPadOS -->
+      <div class="device-panel" data-panel="ios">
+        <ol class="install-steps">
+          <li class="install-step">
+            <div><span class="install-step-num">1</span><strong>Safariでページを開く</strong></div>
+            <p>標準ブラウザの <strong>Safari</strong> でドパ勉シリーズを開きます。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">2</span><strong>「共有」ボタンをタップ</strong></div>
+            <p>iPhoneは画面下の真ん中、iPadは画面右上にある <strong>共有アイコン（□から↑が出ているマーク）</strong> をタップします。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">3</span><strong>「ホーム画面に追加」を選ぶ</strong></div>
+            <p>メニューを下にスクロールし、<strong>「ホーム画面に追加（＋）」</strong> をタップします。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">4</span><strong>右上の「追加」で完了！</strong></div>
+            <p>アプリ名を確認して右上の <strong>「追加」</strong> をタップすると、ホーム画面にアイコンが追加されます。</p>
+          </li>
+        </ol>
+        <div class="install-tip warn">
+          <strong>⚠️ LINE・Instagram・Xなどのアプリ内ブラウザで開いている場合：</strong>「ホーム画面に追加」が表示されません。右下のコンパスマーク（または「…」メニュー）から <strong>「Safariで開く」</strong> を選んでから上記手順を行ってください。
+        </div>
+      </div>
+
+      <!-- Android -->
+      <div class="device-panel" data-panel="android">
+        <ol class="install-steps">
+          <li class="install-step">
+            <div><span class="install-step-num">1</span><strong>Chromeでページを開く</strong></div>
+            <p>標準ブラウザの <strong>Google Chrome</strong> でドパ勉シリーズを開きます。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">2</span><strong>右上「⋮」メニューを開く</strong></div>
+            <p>画面上部に「ホーム画面に追加」ボタンが出ていればそれをタップ。出ていなければアドレスバー右端の <strong>「⋮」</strong> をタップします。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">3</span><strong>「アプリをインストール」を選ぶ</strong></div>
+            <p>メニュー内の <strong>「アプリをインストール」</strong>（または <strong>「ホーム画面に追加」→「インストール」</strong>）をタップします。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">4</span><strong>確認画面で「インストール」</strong></div>
+            <p>数秒でホーム画面とアプリ一覧に追加されます。起動するとブラウザ枠なしの専用アプリ画面で動きます。</p>
+          </li>
+        </ol>
+        <div class="install-tip">
+          <strong>💡 ヒント：</strong>オールインワン統合版なので、この1アプリをインストールするだけで英単語・英文法・数学・理科・社会のすべてが1つのアプリ内で起動します。
+        </div>
+      </div>
+
+      <!-- Windows -->
+      <div class="device-panel" data-panel="windows">
+        <ol class="install-steps">
+          <li class="install-step">
+            <div><span class="install-step-num">1</span><strong>Edge または Chrome で開く</strong></div>
+            <p>Microsoft Edge または Google Chrome でドパ勉シリーズを開きます。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">2</span><strong>アドレスバー右端のアイコンをクリック</strong></div>
+            <p>URL欄の右端にある <strong>インストールアイコン（モニターに↓、または四角＋マーク）</strong> をクリックします。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">3</span><strong>「インストール」をクリック</strong></div>
+            <p>確認ポップアップの <strong>「インストール」</strong> を押すと、独立したウィンドウのアプリとして起動します。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">4</span><strong>タスクバーにピン留め（任意）</strong></div>
+            <p>デスクトップやスタートメニューにアイコンが追加されます。よく使う場合はタスクバーにピン留めすると便利です。</p>
+          </li>
+        </ol>
+        <div class="install-tip">
+          <strong>💡 アイコンが見当たらない場合：</strong>Chromeなら右上「⋮」→「キャスト、保存、共有」→「ページをアプリとしてインストール」、Edgeなら右上「…」→「アプリ」→「このサイトをアプリとしてインストール」から追加できます。
+        </div>
+      </div>
+
+      <!-- Mac -->
+      <div class="device-panel" data-panel="mac">
+        <ol class="install-steps">
+          <li class="install-step">
+            <div><span class="install-step-num">1</span><strong>Safari（macOS Sonoma以降）の場合</strong></div>
+            <p>Safariでページを開き、画面上部のメニューバーから <strong>「ファイル」→「Dockに追加...」</strong> をクリックします。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">2</span><strong>Dockからワンクリック起動</strong></div>
+            <p>名前を確認して <strong>「追加」</strong> を押すと、Dockとアプリケーションフォルダに専用アプリとして登録されます。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">3</span><strong>Google Chrome の場合</strong></div>
+            <p>アドレスバー右端の <strong>インストールアイコン（モニター＋↓）</strong> をクリックし、<strong>「インストール」</strong> を選びます。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">4</span><strong>独立ウィンドウで集中学習</strong></div>
+            <p>ブラウザのタブに埋もれず、通常のMacアプリと同じように Command+Tab で切り替えて学習できます。</p>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Chromebook -->
+      <div class="device-panel" data-panel="chromebook">
+        <ol class="install-steps">
+          <li class="install-step">
+            <div><span class="install-step-num">1</span><strong>Chromeでページを開く</strong></div>
+            <p>ChromebookのChromeブラウザでドパ勉シリーズを開きます。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">2</span><strong>アドレスバー右端のインストールを押す</strong></div>
+            <p>URL欄右端の <strong>インストールアイコン（モニター＋↓）</strong> をクリック（見つからない場合は右上「⋮」→「保存して共有」→「アプリとしてインストール」）。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">3</span><strong>「インストール」で完了</strong></div>
+            <p>ランチャー（アプリ一覧）にドパ勉アイコンが追加されます。</p>
+          </li>
+          <li class="install-step">
+            <div><span class="install-step-num">4</span><strong>シェルフに固定すると便利</strong></div>
+            <p>下部のシェルフに表示されたアイコンを右クリック（2本指タップ）→ <strong>「固定」</strong> でいつでも1タップ起動できます。</p>
+          </li>
+        </ol>
+        <div class="install-tip">
+          <strong>🏫 学校配布のChromebookでも安心：</strong>Google Playストアを使わずブラウザ標準機能だけで追加できるため、ストア制限がある端末でも利用できます。
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      DOPABEN SERIES HUB — 中学5教科 高校入試完全攻略ポータル
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const pills = document.querySelectorAll('.filter-pill');
+      const cards = document.querySelectorAll('.app-card');
+      const countEl = document.getElementById('visible-count');
+      const noteEl = document.getElementById('hub-launch-note');
+      const installBtn = document.getElementById('hub-install-btn');
+
+      pills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const f = btn.dataset.filter;
+          pills.forEach((p) => p.classList.toggle('active', p === btn));
+          let visible = 0;
+          cards.forEach((c) => {
+            const show = f === 'all' || c.dataset.cat === f;
+            c.style.display = show ? 'flex' : 'none';
+            if (show) visible++;
+          });
+          if (countEl) countEl.textContent = f === 'all' ? '全5アプリを表示中' : `${visible}アプリを表示中`;
+        });
+      });
+
+      // インストール済みPWAの自動検出（Android Chrome等の getInstalledRelatedApps 対応環境）
+      async function detectInstalledApps() {
+        if (!('getInstalledRelatedApps' in navigator)) return;
+        try {
+          const related = await navigator.getInstalledRelatedApps();
+          if (!Array.isArray(related) || !related.length) return;
+          const installedUrls = new Set(related.map((r) => (r.url || '').replace(/\/+$/, '')));
+          let hit = 0;
+          cards.forEach((card) => {
+            const murl = (card.dataset.manifest || '').replace(/\/+$/, '');
+            if (installedUrls.has(murl)) {
+              hit++;
+              const ctaSpan = card.querySelector('.app-cta span:first-child');
+              if (ctaSpan) ctaSpan.textContent = '📲 インストール済みアプリを起動 →';
+              const badgeWrap = card.querySelector('.app-card-top');
+              if (badgeWrap && !card.querySelector('.app-install-badge')) {
+                const b = document.createElement('span');
+                b.className = 'app-install-badge';
+                b.textContent = '✓ 導入済';
+                const nameEl = card.querySelector('.app-name');
+                if (nameEl) nameEl.appendChild(b);
+              }
+            }
+          });
+          if (hit > 0 && noteEl) {
+            noteEl.textContent = `📲 ${hit}個のインストール済みアプリを検出しました。タップするとアプリで直接起動します。`;
+          }
+        } catch (_) {}
+      }
+      detectInstalledApps();
+
+      // iOS / iPadOS Safari 向けガイド
+      const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+      if (isIOS && noteEl) {
+        noteEl.textContent = '🍎 iPhone/iPadも「共有→ホーム画面に追加」の1回だけで、全5教科を1つのアプリ内でそのまま切り替えられます！';
+      }
+
+      // ハブ自体のPWAインストールボタン
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn) installBtn.style.display = 'inline-flex';
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch (_) {}
+          deferredPrompt = null;
+          installBtn.style.display = 'none';
+        });
+      }
+
+
+      // 機種別アプリ化ガイドの自動判定＆タブ切替
+      const deviceTabs = document.querySelectorAll('.device-tab');
+      const devicePanels = document.querySelectorAll('.device-panel');
+      function selectDeviceTab(dev) {
+        deviceTabs.forEach((t) => t.classList.toggle('active', t.dataset.device === dev));
+        devicePanels.forEach((p) => p.classList.toggle('active', p.dataset.panel === dev));
+      }
+      const ua = navigator.userAgent || '';
+      let detectedDevice = 'ios';
+      if (/CrOS/i.test(ua)) detectedDevice = 'chromebook';
+      else if (/Android/i.test(ua)) detectedDevice = 'android';
+      else if (/iP(hone|ad|od)/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) detectedDevice = 'ios';
+      else if (/Windows/i.test(ua)) detectedDevice = 'windows';
+      else if (/Macintosh|Mac OS X/i.test(ua)) detectedDevice = 'mac';
+
+      deviceTabs.forEach((tab) => {
+        if (tab.dataset.device === detectedDevice) {
+          const tag = document.createElement('span');
+          tag.className = 'device-you-badge';
+          tag.textContent = 'お使いの端末';
+          tab.appendChild(tag);
+        }
+        tab.addEventListener('click', () => selectDeviceTab(tab.dataset.device));
+      });
+      selectDeviceTab(detectedDevice);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+    })();
+  </script>
+  <script src="./js/motivation.js?v=v33"></script>
+  <script src="./js/hub-extras.js?v=v33"></script>
+</body>
+</html>

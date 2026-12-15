@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PrNotice from '../../components/PrNotice.astro';
+---
+<BaseLayout
+  title="保護者・中学生向け 教材・通信教育ガイド"
+  description="ドパ勉（無料アプリ）と相性の良い中学生向け問題集・通信教育・オンライン家庭教師の選び方を整理したガイド一覧です。"
+  canonicalPath="/guide/"
+>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a> <span>/</span> <span>教材・通信教育ガイド</span>
+  </nav>
+
+  <PrNotice />
+
+  <h1>保護者・中学生向け 教材・通信教育ガイド</h1>
+  <p style="color:#475569;">
+    無料の学習アプリ「ドパ勉」で日々の基礎演習を続けながら、定期テスト対策・高校入試対策をさらに強化したいご家庭向けに、教材や学習サービスの選び方をまとめています。
+  </p>
+
+  <article class="card">
+    <span class="badge">比較ガイド</span>
+    <h2 style="margin:8px 0 6px; font-size:1.2rem;">
+      <a href="/guide/best-workbooks/">中学生向けおすすめ通信教育・問題集の選び方（目的別）</a>
+    </h2>
+    <p style="margin:0; color:#475569;">
+      「定期テストで80点以上を目指したい」「苦手科目だけ映像で復習したい」「部活と両立したい」など、目的別の選び方テンプレートです。
+    </p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, canonicalPath, jsonLd } = Astro.props;
+const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : 'https://dopaben.pages.dev';
+const canonicalUrl = canonicalPath ? `${siteOrigin}${canonicalPath}` : Astro.url.href;
+const fullTitle = `${title} | ドパ勉 学習解説`;
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="ドパ勉" />
+    <meta name="twitter:card" content="summary" />
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="/">ドパ勉（学習解説）</a>
+        <nav class="nav-links" aria-label="メインナビゲーション">
+          <a href="/study/">全96単元一覧</a>
+          <a href="/guide/">教材・通信教育ガイド</a>
+          <a href="/">学習アプリへ戻る</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="footer-links">
+          <a href="/">ドパ勉トップ（広告なしアプリ）</a>
+          <a href="/study/">単元別解説一覧</a>
+          <a href="/guide/">保護者向け教材ガイド</a>
+          <a href="/legal/privacy/">プライバシーポリシー・外部送信規律</a>
+          <a href="/legal/disclaimer/">免責事項・広告（PR）表記について</a>
+        </div>
+        <div>
+          © {new Date().getFullYear()} ドパ勉 — 既存の学習アプリ本体（/dopatan/・/dopabun/・/dopasuu/・/doparika/・/dopashakai/）には広告を表示していません。
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

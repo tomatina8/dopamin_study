@@ -1,0 +1,11 @@
+# ドパスウ (DOPARIKA) - 今日の5問 バックグラウンドPush配信 Cron Worker
+name = "dopasuu-push-cron"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "DOPASUU_PUSH"
+id = "YOUR_DOPASUU_PUSH_KV_NAMESPACE_ID"

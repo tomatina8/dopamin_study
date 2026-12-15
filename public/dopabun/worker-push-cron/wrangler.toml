@@ -1,0 +1,21 @@
+# ドパブン (DOPABUN) - 今日の5問 バックグラウンドPush配信 Cron Worker
+# Pages と同じ KV Namespace (DOPABUN_PUSH) と VAPID 環境変数を紐付けてデプロイします。
+
+name = "dopabun-push-cron"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# 5分ごとに未実施かつ指定時刻を過ぎた端末へ Web Push を送信
+[triggers]
+crons = ["*/5 * * * *"]
+
+# 下の id を Cloudflare ダッシュボードで作成した KV Namespace の ID に書き換えてください
+# (Pages 側の DOPABUN_PUSH と必ず同じ ID を指定)
+[[kv_namespaces]]
+binding = "DOPABUN_PUSH"
+id = "YOUR_DOPABUN_PUSH_KV_NAMESPACE_ID"
+
+# 環境変数 (デプロイ前に wrangler secret put で設定してください):
+#   npx wrangler secret put VAPID_PUBLIC_KEY
+#   npx wrangler secret put VAPID_PRIVATE_KEY
+#   npx wrangler secret put VAPID_SUBJECT

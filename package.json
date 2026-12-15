@@ -1,0 +1,18 @@
+{
+  "name": "dopaben-astro-starter",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "ドパ勉（dopaben.pages.dev）向け Astro SSG + SEO/アフィリエイト導線スターターテンプレート",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "setup:public": "node setup-public.mjs",
+    "check:units": "node -e \"import('./src/lib/loadUnits.mjs').then(m => { const u = m.loadAllUnits(); console.log('Loaded units:', u.length); })\""
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "astro": "^5.1.0"
+  }
+}

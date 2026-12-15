@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0284c7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ドパリカ">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <title>ドパリカ — 中学理科（物理・化学・生物・地学）定義と理屈の徹底解説マスター</title>
+  <meta name="description" content="中学1〜3年の物理・化学・生物・地学全24単元を、定義と理屈からの丁寧な解説・スライド解説動画・公式＆実験マップ・4ステップ演習（各単元50問）と用語集＆マイドパリカで完全習得する高校入試対策PWAアプリ。">
+  <link rel="stylesheet" href="css/style.css?v=v34">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.DopaTex && window.DopaTex.retypesetAll()"></script>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+  <div id="fx-flash" aria-hidden="true"></div>
+  <div id="fx-cutin" aria-live="polite"></div>
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <div id="app-shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand" id="brand-home-btn" role="button" tabindex="0">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#ffffff" stroke-width="1.8" opacity="0.85"/>
+              <path d="M13 3L6 13h6l-1 8 7-10h-6l1-8z" fill="#fde047"/>
+            </svg>
+          </div>
+          <span>ドパリカ</span>
+          <span class="brand-sub">中学理科</span>
+        </div>
+
+        <nav class="main-nav" aria-label="メインナビゲーション">
+          <button type="button" class="nav-btn active" data-view="home">単元一覧</button>
+          <button type="button" class="nav-btn" data-view="flow">公式・実験</button>
+          <button type="button" class="nav-btn" data-view="glossary">📖 用語集 <span class="nav-my-badge" id="nav-my-badge" style="display:none;">0</span></button>
+          <button type="button" class="nav-btn" data-view="exam">総演習問題</button>
+        </nav>
+
+        <div class="header-actions">
+          <a href="../" class="dopa-hub-link" title="ドパ勉シリーズ（全5教科ハブ）へ移動">🏠 ドパ勉</a>
+          <a href="../battle.html" class="dopa-hub-link" title="60秒スピードアタック &amp; 5教科ボス戦" style="background:#0f172a;color:#fff;border-color:#0f172a;">⚔️ バトル</a>
+          <button type="button" id="toggle-sfx" class="icon-toggle on" title="効果音 ON/OFF" aria-label="効果音切替" aria-pressed="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+          <button type="button" id="open-ranking-btn" class="dopa-rank-trigger" title="オンラインランキング">🏆 ランキング</button>
+          <button type="button" id="open-teacher-btn" class="teacher-trigger-btn" title="教師用メニュー">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>教師用</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- ===== 1. ホーム（単元一覧） ===== -->
+      <section id="view-home" class="view active">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="hero-badge">中学1〜3年 物理・化学・生物・地学 全24単元＋解説動画25本</span>
+            <h1 class="hero-title">つながる・解ける・クセになる中学理科</h1>
+            <p class="hero-desc">丸暗記に頼らず「定義 → なぜそうなるか（理屈） → 法則・計算・記述」を徹底解説！全24単元×50問演習・公式＆実験マップ・用語集＆マイドパリカで高校入試を完全攻略。</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <span class="stat-val" id="stat-cleared">0/24</span>
+              <span class="stat-lbl">クリア単元</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-val" id="stat-combo">0</span>
+              <span class="stat-lbl">最高コンボ</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-val" id="stat-score">0</span>
+              <span class="stat-lbl">累計スコア</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 今日の5問 -->
+        <div id="daily-challenge-card" class="daily-card"></div>
+
+        <!-- 分野＆学年フィルタ -->
+        <div class="toolbar-card" style="flex-direction:column;align-items:stretch;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+            <div class="toolbar-group">
+              <span class="toolbar-label">分野：</span>
+              <div class="mode-pill-row">
+                <button type="button" class="seg-btn field-filter-btn active" data-field="all">すべて (24)</button>
+                <button type="button" class="seg-btn field-filter-btn" data-field="phy">⚡ 物理 (6)</button>
+                <button type="button" class="seg-btn field-filter-btn" data-field="che">🧪 化学 (6)</button>
+                <button type="button" class="seg-btn field-filter-btn" data-field="bio">🌿 生物 (6)</button>
+                <button type="button" class="seg-btn field-filter-btn" data-field="ear">🌏 地学 (6)</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <span class="toolbar-label">学年：</span>
+              <div class="mode-pill-row">
+                <button type="button" class="seg-btn grade-filter-btn active" data-grade="all">全学年</button>
+                <button type="button" class="seg-btn grade-filter-btn" data-grade="g1">中1</button>
+                <button type="button" class="seg-btn grade-filter-btn" data-grade="g2">中2</button>
+                <button type="button" class="seg-btn grade-filter-btn" data-grade="g3">中3</button>
+              </div>
+            </div>
+          </div>
+          <div class="toolbar-group" style="width:100%;">
+            <input type="search" id="unit-search" class="search-input compact" style="width:100%;" placeholder="単元・キーワードで検索（例：オームの法則、中和、光合成、メンデル、前線、月の満ち欠け）...">
+          </div>
+        </div>
+
+        <div id="home-unit-sections"></div>
+      </section>
+
+      <!-- ===== 2. 単元学習画面（3ステップ） ===== -->
+      <section id="view-unit" class="view">
+        <div class="unit-top-bar">
+          <button type="button" id="unit-back-btn" class="back-btn">← 単元一覧へ</button>
+          <div class="unit-top-meta">
+            <span class="q-badge" id="unit-badge-label">物理 中1 — 単元 1</span>
+            <h2 class="unit-top-title" id="unit-title-text">単元タイトル</h2>
+          </div>
+        </div>
+
+        <div class="stepper-bar" role="tablist" aria-label="学習ステップ">
+          <button type="button" class="step-tab active" data-step="lesson" id="step-tab-lesson">
+            <span class="step-num">1</span>
+            <span class="step-text">単元の解説</span>
+            <span class="step-check" id="step-mark-lesson"></span>
+          </button>
+          <div class="step-arrow" aria-hidden="true">→</div>
+          <button type="button" class="step-tab" data-step="terms" id="step-tab-terms">
+            <span class="step-num">2</span>
+            <span class="step-text">用語チェック</span>
+            <span class="step-check" id="step-mark-terms"></span>
+          </button>
+          <div class="step-arrow" aria-hidden="true">→</div>
+          <button type="button" class="step-tab" data-step="check" id="step-tab-check">
+            <span class="step-num">3</span>
+            <span class="step-text">内容の確認</span>
+            <span class="step-check" id="step-mark-check"></span>
+          </button>
+          <div class="step-arrow" aria-hidden="true">→</div>
+          <button type="button" class="step-tab" data-step="drill" id="step-tab-drill">
+            <span class="step-num">4</span>
+            <span class="step-text">演習問題</span>
+            <span class="step-check" id="step-mark-drill"></span>
+          </button>
+        </div>
+
+        <!-- STEP 1: 単元の解説 -->
+        <div id="panel-lesson" class="step-panel active">
+          <!-- 前後の単元つながりカード -->
+          <div id="history-flow-bridge" style="display:none;"></div>
+
+          <!-- 単元解説動画プレイヤー -->
+          <div id="unit-video-slot">
+            <div id="lesson-video-player"></div>
+          </div>
+
+          <div class="lesson-card lesson-card-visual">
+            <div id="lesson-viz-slot" class="lesson-viz-slot"></div>
+            <p class="lesson-summary lesson-summary-compact" id="lesson-summary"></p>
+
+            <h3 class="lesson-subhead" id="lesson-block-heading">⚡ しくみ・因果関係フロー</h3>
+            <div class="formula-list" id="lesson-formulas"></div>
+
+            <div id="lesson-sections-wrap" style="display:none;">
+              <h3 class="lesson-subhead">🎬 図解でパッと理解！単元の要点カード（青字タップで用語解説）</h3>
+              <div class="lesson-sections lesson-sections-visual" id="lesson-sections"></div>
+            </div>
+
+            <h3 class="lesson-subhead">💡 まず覚える重要ポイント</h3>
+            <ul class="lesson-points lesson-points-compact" id="lesson-points"></ul>
+            <div id="lesson-points-more-wrap" style="display:none;margin-top:8px;">
+              <button type="button" id="lesson-points-more-btn" class="lesson-drawer-btn"></button>
+            </div>
+
+            <div id="lesson-table-wrap" style="display:none;">
+              <h3 class="lesson-subhead">📊 ひと目で比較まとめ表</h3>
+              <div class="table-scroll">
+                <table class="lesson-table" id="lesson-table"></table>
+              </div>
+            </div>
+
+            <div class="pitfall-box pitfall-visual" id="lesson-pitfall"></div>
+
+            <details class="lesson-drawer" id="lesson-examples-drawer">
+              <summary class="lesson-drawer-summary">
+                <span id="lesson-examples-summary-lbl">📌 重要用語チェックリストを開く</span>
+                <span class="lesson-drawer-chevron">▾</span>
+              </summary>
+              <div class="lesson-drawer-body">
+                <div class="lesson-examples" id="lesson-examples"></div>
+              </div>
+            </details>
+
+            <div id="lesson-exam-desc-wrap" style="display:none;">
+              <details class="lesson-drawer" id="lesson-exam-desc-drawer">
+                <summary class="lesson-drawer-summary">
+                  <span id="lesson-exam-desc-summary-lbl">✍️ 入試記述テンプレートを見る</span>
+                  <span class="lesson-drawer-chevron">▾</span>
+                </summary>
+                <div class="lesson-drawer-body">
+                  <div class="exam-desc-list" id="lesson-exam-desc"></div>
+                </div>
+              </details>
+            </div>
+
+            <div class="term-check-cta-wrap">
+              <button type="button" id="lesson-to-terms-btn" class="btn-term-cta">🔤 この単元の用語チェック（1回10問ランダム）に挑戦する →</button>
+            </div>
+
+            <div class="lesson-cta-row">
+              <button type="button" id="lesson-to-flow-btn" class="btn-secondary">⚗️ 公式・実験マップを見る ↗</button>
+              <button type="button" id="lesson-next-btn" class="btn-primary">理解できた！STEP 2 用語チェック（10問）へ →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: 用語チェック（設問数＝用語数、出題数＝1回10問） -->
+        <div id="panel-terms" class="step-panel">
+          <div class="quiz-hud terms-hud">
+            <div class="hud-left">
+              <span class="q-badge terms-badge" id="terms-pool-badge">🔤 用語チェック（全15語 → 1回10問）</span>
+            </div>
+            <div class="hud-metrics">
+              <div class="hud-chip">問題 <strong id="terms-count">1/10</strong></div>
+              <div class="hud-chip combo">COMBO <strong id="terms-combo">0</strong></div>
+              <div class="hud-chip">正解 <strong id="terms-score">0</strong></div>
+            </div>
+          </div>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-inner" id="terms-progress-bar" style="width:0%"></div>
+          </div>
+
+          <div class="question-card" id="terms-question-card">
+            <div class="terms-q-label">次の説明にあてはまる重要用語を選ぼう</div>
+            <h3 class="terms-q-desc" id="terms-q-desc"></h3>
+            <div class="terms-hint-row">
+              <button type="button" id="terms-hint-btn" class="btn-secondary terms-hint-btn">💡 読みのヒントを見る</button>
+              <span class="terms-hint-txt" id="terms-hint-txt" style="display:none;"></span>
+            </div>
+            <div class="choices-grid" id="terms-choices"></div>
+            <div class="check-feedback" id="terms-feedback" style="display:none;margin-top:16px;">
+              <div class="check-verdict" id="terms-verdict"></div>
+              <p class="check-explain" id="terms-explain"></p>
+              <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+                <button type="button" id="terms-next-btn" class="btn-primary">つぎの用語へ →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="check-done-card" id="terms-done-card" style="display:none;">
+            <div class="check-done-icon" id="terms-done-icon">🔤</div>
+            <h3 style="margin:0 0 6px;font-size:1.4rem;font-weight:900;" id="terms-done-title">用語チェック完了！</h3>
+            <p id="terms-done-summary" style="margin:0 0 18px;color:var(--ink-muted);font-weight:700;"></p>
+            <div id="terms-missed-wrap" class="missed-list" style="display:none;text-align:left;margin-bottom:18px;">
+              <h4 style="margin:0 0 10px;font-size:0.98rem;font-weight:900;">今回チェックしたい重要用語</h4>
+              <div id="terms-missed-items"></div>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" id="terms-add-missed-btn" class="btn-my-bulk" style="display:none;">★ 間違えた用語をマイドパリカに追加</button>
+              <button type="button" id="terms-retry-missed-btn" class="btn-primary" style="display:none;">間違えた用語だけ復習する</button>
+              <button type="button" id="terms-retry-btn" class="btn-secondary">もう10問ランダムで挑戦</button>
+              <button type="button" id="terms-to-check-btn" class="btn-primary">STEP 3 内容の確認へ →</button>
+              <button type="button" id="terms-to-drill-btn" class="btn-secondary">STEP 4 演習問題へ →</button>
+              <button type="button" id="terms-back-glossary-btn" class="btn-primary" style="display:none;">← 用語集へ戻る</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: 内容の確認 -->
+        <div id="panel-check" class="step-panel">
+          <div class="check-hud">
+            <span class="q-badge" style="background:#fef3c7;color:#92400e;">STEP 3 内容の確認</span>
+            <span class="check-progress-txt" id="check-progress-txt">1 / 3 問</span>
+          </div>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-inner" id="check-progress-bar" style="width:0%"></div>
+          </div>
+
+          <div class="question-card" id="check-question-card">
+            <h3 class="check-q-title" id="check-q-text"></h3>
+            <div class="check-choices" id="check-choices"></div>
+            <div class="check-feedback" id="check-feedback" style="display:none;">
+              <div class="check-verdict" id="check-verdict"></div>
+              <p class="check-explain" id="check-explain"></p>
+              <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+                <button type="button" id="check-next-btn" class="btn-primary">つぎの確認へ →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="check-done-card" id="check-done-card" style="display:none;">
+            <div class="check-done-icon">✓</div>
+            <h3 style="margin:0 0 6px;font-size:1.3rem;font-weight:900;">内容の確認クリア！</h3>
+            <p id="check-done-summary" style="margin:0 0 18px;color:var(--ink-muted);font-weight:700;"></p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" id="check-retry-btn" class="btn-secondary">もう一度確認する</button>
+              <button type="button" id="check-to-drill-btn" class="btn-primary">STEP 4 演習問題に挑戦する →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: 演習問題 -->
+        <div id="panel-drill" class="step-panel">
+          <div class="quiz-hud">
+            <div class="hud-left">
+              <span class="q-badge" id="drill-type-badge">4択問題</span>
+            </div>
+            <div class="hud-metrics">
+              <div class="hud-chip">問題 <strong id="hud-count">1/5</strong></div>
+              <div class="hud-chip combo" id="hud-combo-wrap">COMBO <strong id="hud-combo">0</strong></div>
+              <div class="hud-chip">SCORE <strong id="hud-score">0</strong></div>
+            </div>
+          </div>
+
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-inner" id="quiz-progress-inner" style="width:0%"></div>
+          </div>
+
+          <div class="question-card" id="drill-question-card">
+            <h2 class="q-prompt" id="drill-prompt"></h2>
+          </div>
+
+          <div class="choices-grid" id="drill-choices"></div>
+
+          <div class="order-box" id="drill-order-box" style="display:none;">
+            <div class="order-answer-zone" id="order-answer-zone" aria-label="並べ替えた順"></div>
+            <div class="order-bank-zone" id="order-bank-zone" aria-label="選択肢タイル"></div>
+            <div class="order-actions">
+              <button type="button" id="order-clear-btn" class="btn-secondary">リセット</button>
+              <button type="button" id="order-submit-btn" class="btn-primary">この順番で解答する</button>
+            </div>
+          </div>
+
+          <div class="spelling-box" id="drill-input-box" style="display:none;">
+            <div class="spell-hint-mask" id="drill-input-hint"></div>
+            <form class="spell-form" id="drill-input-form" autocomplete="off">
+              <input type="text" id="drill-input-field" class="spell-input" placeholder="用語を入力（漢字・ひらがな・カタカナ）..." autocomplete="off">
+              <button type="submit" id="drill-input-submit" class="btn-primary">解答する</button>
+            </form>
+            <div class="spell-actions">
+              <button type="button" id="drill-hint-btn" class="btn-secondary">ヒントを見る</button>
+              <button type="button" id="drill-giveup-btn" class="btn-secondary">答えを見る</button>
+            </div>
+          </div>
+
+          <div class="explain-card" id="explain-card">
+            <div class="explain-header">
+              <span class="explain-verdict ok" id="explain-verdict">正解！</span>
+            </div>
+            <div class="explain-sentence" id="explain-answer-box"></div>
+            <p class="explain-text" id="explain-text"></p>
+            <div class="review-prompt-box" id="explain-review-box" style="display:none;"></div>
+            <div class="explain-footer">
+              <span style="font-size:0.78rem;color:var(--ink-soft);">Enter キーで次の問題へ進めます</span>
+              <button type="button" id="next-q-btn" class="btn-primary">つぎの問題へ →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 3. リザルト画面 ===== -->
+      <section id="view-result" class="view">
+        <div class="result-card">
+          <div class="rank-badge" id="res-rank">S</div>
+          <h2 id="res-heading" style="margin:0 0 4px;font-size:1.5rem;font-weight:900;">演習クリア！</h2>
+          <p id="res-sub" style="margin:0;color:var(--ink-muted);font-size:0.9rem;">おつかれさま！学習記録が保存されました。</p>
+          <div id="result-daily-banner" class="result-daily-banner" style="display:none;"></div>
+          <div class="result-grid">
+            <div class="result-stat"><strong id="res-score">0</strong><span>獲得スコア</span></div>
+            <div class="result-stat"><strong id="res-acc">100%</strong><span>正答率</span></div>
+            <div class="result-stat"><strong id="res-combo">0 COMBO</strong><span>最大コンボ</span></div>
+          </div>
+          <div class="result-actions">
+            <button type="button" id="retry-missed-btn" class="btn-primary" style="display:none;">間違えた問題だけ復習する</button>
+            <button type="button" id="next-unit-btn" class="btn-primary" style="display:none;">次の単元へ進む →</button>
+            <button type="button" id="retry-drill-btn" class="btn-secondary">もう一度挑戦</button>
+            <button type="button" id="result-home-btn" class="btn-secondary">単元一覧へ</button>
+          </div>
+          <div class="missed-list" id="missed-list-wrap" style="display:none;">
+            <h3 style="margin:0 0 10px;font-size:0.95rem;font-weight:800;">今回チェックしたい問題</h3>
+            <div id="missed-items"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. 公式・実験・原理マップ ===== -->
+      <section id="view-flow" class="view">
+        <div class="hero-card compact-hero">
+          <div class="hero-copy">
+            <span class="hero-badge" style="background:#fef3c7;color:#92400e;">丸暗記ゼロ！定義と理屈でつながる中学理科</span>
+            <h1 class="hero-title" style="font-size:1.45rem;">⚗️ 公式・実験・原理マスター</h1>
+            <p class="hero-desc">物理・化学・生物・地学の「定義→原理→公式→実験」のつながりを一覧で整理。入試頻出の公式・気体・化学反応式・指示薬も完全網羅！</p>
+          </div>
+        </div>
+
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" data-ftab="relay">4分野 原理リレーマップ</button>
+          <button type="button" class="sub-tab" data-ftab="quiz">公式・実験クイズ（20問）</button>
+          <button type="button" class="sub-tab" data-ftab="tables">入試必出4大まとめ表</button>
+        </div>
+
+        <div id="flow-panel-relay">
+          <div id="flow-video-slot"></div>
+          <div class="era-relay-list" id="era-relay-list"></div>
+        </div>
+
+        <div id="flow-panel-quiz" style="display:none;">
+          <div class="lesson-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;font-size:1.15rem;font-weight:900;">公式＆実験手順マスタークイズ</h2>
+                <p style="margin:2px 0 0;font-size:0.84rem;color:var(--ink-muted);">定義・公式・実験手順・気体や指示薬の性質を10問ランダムでチェックしよう！</p>
+              </div>
+              <div class="hud-metrics">
+                <div class="hud-chip">問題 <strong id="fq-count">1/10</strong></div>
+                <div class="hud-chip">正解 <strong id="fq-score">0</strong></div>
+              </div>
+            </div>
+            <div id="fq-body">
+              <div class="pq-sentence-box" id="fq-question" style="white-space:pre-line;font-size:0.98rem;"></div>
+              <div class="choices-grid" id="fq-choices"></div>
+              <div class="check-feedback" id="fq-feedback" style="display:none;margin-top:14px;">
+                <div class="check-verdict" id="fq-verdict"></div>
+                <p class="check-explain" id="fq-explain"></p>
+                <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+                  <button type="button" id="fq-next-btn" class="btn-primary">つぎの問題へ →</button>
+                </div>
+              </div>
+            </div>
+            <div id="fq-done" style="display:none;text-align:center;padding:18px 0;">
+              <h3 style="margin:0 0 8px;font-size:1.35rem;font-weight:900;" id="fq-done-title">公式・実験クイズ完了！</h3>
+              <p style="margin:0 0 16px;color:var(--ink-muted);font-weight:700;" id="fq-done-sub"></p>
+              <button type="button" id="fq-restart-btn" class="btn-primary">もう10問ランダムで挑戦する</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="flow-panel-tables" style="display:none;">
+          <div class="pronoun-wrap" style="margin-bottom:20px;">
+            <h2 style="margin:0 0 4px;font-size:1.08rem;font-weight:900;">① 中学理科 最重要公式＆単位の定義一覧</h2>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--ink-muted);">公式は丸暗記せず「単位の意味（1あたり何の量か）」から導けるようにしよう！</p>
+            <div class="table-scroll">
+              <table class="lesson-table">
+                <thead><tr><th>量・法則</th><th>公式</th><th>単位と定義の意味</th><th>入試での注意点</th></tr></thead>
+                <tbody id="formula-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pronoun-wrap" style="margin-bottom:20px;">
+            <h2 style="margin:0 0 4px;font-size:1.08rem;font-weight:900;">② 気体の発生法・性質・集め方まとめ</h2>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--ink-muted);">「水への溶けやすさ」と「空気との密度差」の2つから集め方が論理的に決まります。</p>
+            <div class="table-scroll">
+              <table class="lesson-table">
+                <thead><tr><th>気体（化学式）</th><th>発生方法</th><th>性質と集め方の理由</th><th>確認方法</th></tr></thead>
+                <tbody id="gas-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pronoun-wrap" style="margin-bottom:20px;">
+            <h2 style="margin:0 0 4px;font-size:1.08rem;font-weight:900;">③ 高校入試必出 化学反応式＆電離式まとめ</h2>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--ink-muted);">左辺と右辺で「原子の種類と数」を揃えるのがすべての基本です。</p>
+            <div class="table-scroll">
+              <table class="lesson-table">
+                <thead><tr><th>反応名</th><th>化学反応式／電離式</th><th>理屈・ポイント</th></tr></thead>
+                <tbody id="eq-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pronoun-wrap">
+            <h2 style="margin:0 0 4px;font-size:1.08rem;font-weight:900;">④ 指示薬・検出薬品の色変化まとめ</h2>
+            <p style="margin:0 0 12px;font-size:0.82rem;color:var(--ink-muted);">化学の酸性・アルカリ性判定と生物の栄養・光合成実験で必ず問われます。</p>
+            <div class="table-scroll">
+              <table class="lesson-table">
+                <thead><tr><th>薬品・指示薬</th><th>調べる対象</th><th>変化・色</th><th>実験の注意点</th></tr></thead>
+                <tbody id="indicator-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4.5 用語集＆マイドパリカ ===== -->
+      <section id="view-glossary" class="view">
+        <div class="hero-card compact-hero glossary-hero">
+          <div class="hero-copy">
+            <span class="hero-badge" style="background:#dbeafe;color:#1d4ed8;">中学理科 教科書重要用語 完全データベース</span>
+            <h1 class="hero-title" style="font-size:1.5rem;">📖 理科 用語集 ＆ ⭐ マイドパリカ</h1>
+            <p class="hero-desc">物理・化学・生物・地学の全重要用語を、定義と理屈つきで瞬時に検索！苦手な用語は「☆ マイ追加」で自分専用の単語帳（マイドパリカ）に保存し、いつでもクイズで復習できます。</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <span class="stat-val" id="glossary-total-count">423</span>
+              <span class="stat-lbl">収録用語数</span>
+            </div>
+            <div class="stat-pill stat-pill-my">
+              <span class="stat-val" id="glossary-my-count">0</span>
+              <span class="stat-lbl">⭐ マイ登録</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-card glossary-toolbar">
+          <div class="glossary-search-row">
+            <div class="glossary-search-wrap">
+              <span class="glossary-search-icon" aria-hidden="true">🔍</span>
+              <input type="search" id="glossary-search" class="search-input glossary-search-input" placeholder="用語・読み（ひらがな）・解説・単元名で検索（例：くっせつ、オームの法則、光合成、ダニエル電池、露点）...">
+              <button type="button" id="glossary-search-clear" class="glossary-clear-btn" style="display:none;" aria-label="検索をクリア">×</button>
+            </div>
+          </div>
+
+          <div class="glossary-filter-row">
+            <div class="toolbar-group">
+              <span class="toolbar-label">分野：</span>
+              <div class="mode-pill-row">
+                <button type="button" class="seg-btn gl-field-btn active" data-gfield="all">すべて</button>
+                <button type="button" class="seg-btn gl-field-btn" data-gfield="phy">⚡ 物理</button>
+                <button type="button" class="seg-btn gl-field-btn" data-gfield="che">🧪 化学</button>
+                <button type="button" class="seg-btn gl-field-btn" data-gfield="bio">🌿 生物</button>
+                <button type="button" class="seg-btn gl-field-btn" data-gfield="ear">🌏 地学</button>
+                <button type="button" class="seg-btn gl-field-btn gl-my-pill" data-gfield="my">⭐ マイドパリカ (<span id="glossary-my-pill-cnt">0</span>)</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <span class="toolbar-label">学年：</span>
+              <div class="mode-pill-row">
+                <button type="button" class="seg-btn gl-grade-btn active" data-ggrade="all">全学年</button>
+                <button type="button" class="seg-btn gl-grade-btn" data-ggrade="g1">中1</button>
+                <button type="button" class="seg-btn gl-grade-btn" data-ggrade="g2">中2</button>
+                <button type="button" class="seg-btn gl-grade-btn" data-ggrade="g3">中3</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glossary-action-row">
+            <div class="glossary-action-left">
+              <label class="glossary-sort-label">並び替え：
+                <select id="glossary-sort" class="glossary-sort-select">
+                  <option value="unit">単元順</option>
+                  <option value="kana">五十音順（あ→わ）</option>
+                  <option value="myfirst">⭐ マイ登録を先頭</option>
+                </select>
+              </label>
+              <button type="button" id="glossary-redsheet-btn" class="seg-btn gl-redsheet-btn" aria-pressed="false">🔴 解説を隠す（暗記モード）</button>
+            </div>
+            <div class="glossary-action-right">
+              <button type="button" id="glossary-my-quiz-btn" class="btn-my-quiz">🔥 マイドパリカからクイズ</button>
+              <button type="button" id="glossary-filtered-quiz-btn" class="btn-secondary gl-quiz-btn">🎯 表示中の用語から10問クイズ</button>
+              <button type="button" id="glossary-clear-my-btn" class="btn-danger-soft" style="display:none;">🗑️ マイ登録を全解除</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glossary-status-bar">
+          <span id="glossary-result-meta" class="glossary-result-meta">568語を表示中</span>
+          <span id="glossary-redsheet-hint" class="glossary-redsheet-hint" style="display:none;">💡 暗記モードON：赤いマスクをタップすると解説が表示されます</span>
+        </div>
+
+        <div id="glossary-list" class="glossary-grid"></div>
+      </section>
+
+      <!-- ===== 5. 分野別・3分野総合 総演習 ===== -->
+      <section id="view-exam" class="view">
+        <div class="hero-card compact-hero">
+          <div class="hero-copy">
+            <span class="hero-badge">定期テスト・高校入試対策</span>
+            <h1 class="hero-title" style="font-size:1.45rem;">分野別・3年間 総演習問題（全90問）</h1>
+            <p class="hero-desc">物理・化学・生物・地学の各分野総仕上げ（各25問）と、4分野ミックス高校入試本番模試（30問）の計130問。ハーフ・全問の両方に対応！</p>
+          </div>
+        </div>
+        <div class="stage-grid" id="exam-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 理科用語ポップアップ辞書 -->
+  <div id="word-popover" class="word-popover" role="dialog" aria-label="用語の解説" style="display:none;">
+    <div class="wp-head">
+      <div>
+        <strong class="wp-word" id="wp-word">用語</strong>
+        <span class="wp-kana" id="wp-kana"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="pos-badge pos-noun" id="wp-pos">物理</span>
+        <button type="button" id="wp-close" class="wp-close-btn" aria-label="閉じる">×</button>
+      </div>
+    </div>
+    <div class="wp-meaning" id="wp-meaning">解説</div>
+    <div class="wp-actions">
+      <button type="button" id="wp-my-btn" class="my-term-btn wp-my-btn">☆ マイドパリカに追加</button>
+      <button type="button" id="wp-unit-btn" class="wp-unit-btn" style="display:none;">📖 単元へ →</button>
+    </div>
+  </div>
+
+  <!-- 教師用アクティブユーザーモニター -->
+  <div id="teacher-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+    <div class="modal-panel teacher-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <h3 id="teacher-modal-title" style="margin:0;font-size:1.15rem;font-weight:900;">教師用モニター</h3>
+        <button type="button" id="close-teacher-modal" class="back-btn">閉じる</button>
+      </div>
+      <div id="teacher-auth-view">
+        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-muted);">教師用パスワードを入力すると、現在このサイトを利用しているアクティブユーザー数を確認できます。</p>
+        <form id="teacher-auth-form" class="teacher-auth-form" autocomplete="off">
+          <input type="password" id="teacher-password-input" class="field-input" placeholder="教師用パスワードを入力" required>
+          <button type="submit" id="teacher-auth-submit" class="btn-primary" style="padding:10px 18px;font-size:0.88rem;white-space:nowrap;">認証する</button>
+        </form>
+        <p id="teacher-auth-error" class="teacher-error" style="display:none;"></p>
+      </div>
+      <div id="teacher-dash-view" style="display:none;">
+        <div class="live-counter-card">
+          <div class="live-badge-row"><span class="live-dot" aria-hidden="true"></span><span class="live-label">現在アクティブなユーザー数</span></div>
+          <div class="live-number-row"><strong id="teacher-active-count">0</strong><span>人</span></div>
+          <div class="live-meta-row"><span id="teacher-updated-at">最終更新：--:--:--</span><span class="mode-tag" id="teacher-mode-badge">接続確認中</span></div>
+        </div>
+        <div class="breakdown-grid">
+          <div class="breakdown-cell"><span>物理 学習中</span><strong id="tb-phy">0</strong></div>
+          <div class="breakdown-cell"><span>化学 学習中</span><strong id="tb-che">0</strong></div>
+          <div class="breakdown-cell"><span>生物 学習中</span><strong id="tb-bio">0</strong></div>
+          <div class="breakdown-cell"><span>地学 学習中</span><strong id="tb-ear">0</strong></div>
+          <div class="breakdown-cell"><span>公式・実験</span><strong id="tb-flow">0</strong></div>
+          <div class="breakdown-cell"><span>単元一覧</span><strong id="tb-home">0</strong></div>
+          <div class="breakdown-cell"><span>その他</span><strong id="tb-other">0</strong></div>
+        </div>
+        <p id="teacher-mode-note" class="teacher-mode-note"></p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button type="button" id="teacher-lock-btn" class="btn-secondary" style="padding:8px 14px;font-size:0.82rem;">ロックしてログアウト</button>
+          <button type="button" id="teacher-refresh-btn" class="btn-primary" style="padding:9px 18px;font-size:0.86rem;">今すぐ更新</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/term-dict.js?v=v28"></script>
+  <script src="js/data-phy.js"></script>
+  <script src="js/data-che.js?v=v34"></script>
+  <script src="js/data-bio.js"></script>
+  <script src="js/data-ear.js?v=v34"></script>
+  <script src="js/data-flow.js"></script>
+  <script src="js/data-exam.js"></script>
+  <script src="js/presence.js"></script>
+  <script src="js/podcast-scripts.js?v=v28"></script>
+  <script src="js/science-viz.js"></script>
+  <script src="js/video-player.js?v=v28"></script>
+  <script src="js/pwa.js?v=v30"></script>
+  <script src="js/ranking.js?v=v30"></script>
+  <script src="js/math-tex.js?v=v28"></script>
+  <script src="js/app.js?v=v34"></script>
+  <script src="../js/motivation.js?v=v32"></script>
+  <script src="../js/red-sheet.js?v=v33"></script>
+</body>
+</html>

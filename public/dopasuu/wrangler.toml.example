@@ -1,0 +1,21 @@
+# ドパスウ (DOPASUU) - Cloudflare Pages 設定ファイル
+name = "dopasuu"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "."
+
+# 任意: 手書き答案写真AI添削機能 (/api/grade) をサーバー側キーで有効にする場合
+# Cloudflare Pages 管理画面の「Settings -> Environment variables」に以下を Secret として設定:
+#   GEMINI_API_KEY = "AIza..."
+#   GEMINI_MODEL   = "gemini-2.5-flash" (省略可)
+
+# [[kv_namespaces]]
+# binding = "DOPASUU_PRESENCE"
+# id = "YOUR_PRESENCE_KV_NAMESPACE_ID"
+
+# [[kv_namespaces]]
+# binding = "DOPASUU_PUSH"
+# id = "YOUR_DOPASUU_PUSH_KV_NAMESPACE_ID"
+
+# [[kv_namespaces]]
+# binding = "DOPASUU_RANKING" # 未設定時は DOPASUGAKU_RANKING を自動共有
+# id = "YOUR_RANKING_KV_NAMESPACE_ID"

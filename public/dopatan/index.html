@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ドパタン">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <title>ドパタン — 高校入試・英検3級対応 2,620語 英単語クイズゲーム</title>
+  <meta name="description" content="光村図書『Here We Go!』＆高校入試・英検3級レベルを合計2,620語収録。見出し語優先検索・4択・綴り入力・フラッシュカード・マイドパタン・教師用アクティブ人数確認に対応した中学生向け単語ゲーム「ドパタン」。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 正答時ドパミン演出レイヤー -->
+  <canvas id="fx-canvas"></canvas>
+  <div id="fx-flash" aria-hidden="true"></div>
+  <div id="fx-cutin" aria-live="polite"></div>
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <div id="app-shell">
+    <!-- ヘッダー -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#ffffff"/>
+            </svg>
+          </div>
+          <span>ドパタン</span>
+          <span class="brand-sub">2,620語</span>
+        </div>
+
+        <nav class="main-nav" aria-label="メインナビゲーション">
+          <button type="button" class="nav-btn active" data-view="home">ステージ</button>
+          <button type="button" class="nav-btn" data-view="my">マイドパタン</button>
+          <button type="button" class="nav-btn" data-view="codex">単語図鑑・検索</button>
+          <button type="button" class="nav-btn" data-view="prepositions">前置詞イメージ</button>
+          <button type="button" class="nav-btn" data-view="grammar">品詞ガイド</button>
+          <button type="button" class="nav-btn" data-view="ranking">ランキング</button>
+        </nav>
+
+        <div class="header-actions">
+          <a href="../" class="dopa-hub-link" title="ドパ勉シリーズ（全5教科ハブ）へ移動">🏠 ドパ勉</a>
+          <a href="../battle.html" class="dopa-hub-link" title="60秒スピードアタック &amp; 5教科ボス戦" style="background:#0f172a;color:#fff;border-color:#0f172a;">⚔️ バトル</a>
+          <button type="button" id="toggle-sfx" class="icon-toggle on" title="効果音 ON/OFF" aria-label="効果音切替" aria-pressed="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+          <button type="button" id="toggle-voice" class="icon-toggle on" title="英語発音 ON/OFF" aria-label="英語発音切替" aria-pressed="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+            </svg>
+          </button>
+          <button type="button" id="open-teacher-btn" class="teacher-nav-btn" title="教師用アクティブ人数確認" aria-label="教師用モード">教師用</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- ===== 1. ホーム（ステージ選択） ===== -->
+      <section id="view-home" class="view active">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="hero-badge">光村図書 Here We Go! &amp; 高校入試・英検3級 2,620語収録</span>
+            <h1 class="hero-title">正解がクセになる、中学英単語クエスト</h1>
+            <p class="hero-desc">全2,620語にイラスト・品詞・例文つき。高校入試・英検3級レベルまで、4択・綴り入力・フラッシュカードや「マイドパタン」で楽しく攻略できます。</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-pill">
+              <span class="stat-val" id="stat-mastered">0/2620</span>
+              <span class="stat-lbl">習得語数</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-val" id="stat-combo">0</span>
+              <span class="stat-lbl">最高コンボ</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-val" id="stat-score">0</span>
+              <span class="stat-lbl">累計スコア</span>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- 今日の10問 & 継続称号カード -->
+        <div class="daily-card" id="daily-card">
+          <div class="daily-head">
+            <div class="daily-title-wrap">
+              <span class="daily-badge">毎日ランダム出題</span>
+              <h2 class="daily-title">今日の10問</h2>
+              <span class="daily-date" id="daily-date-label"></span>
+            </div>
+            <span class="daily-status-pill" id="daily-status-pill">未挑戦</span>
+          </div>
+
+          <div class="daily-metrics">
+            <div class="daily-streak-box">
+              <div class="daily-streak-num"><strong id="daily-streak-num">0</strong><span>日連続</span></div>
+              <div class="daily-streak-rule" id="daily-streak-note">2日連続で未実施だとリセット</div>
+            </div>
+            <div class="daily-title-box">
+              <span class="daily-title-lbl">現在の称号</span>
+              <div class="daily-current-title" id="daily-current-title">チャレンジャー見習い</div>
+              <div class="daily-next-hint" id="daily-next-hint">まずは1日クリアで称号解放！</div>
+            </div>
+          </div>
+
+          <div class="daily-progress-track" aria-hidden="true">
+            <div class="daily-progress-fill" id="daily-progress-fill" style="width:0%"></div>
+          </div>
+
+          <div class="daily-grade-row" id="daily-grade-row" role="group" aria-label="今日の10問の学年選択">
+            <button type="button" class="daily-grade-btn active" data-dgrade="g1">中1（既習）</button>
+            <button type="button" class="daily-grade-btn" data-dgrade="g2">中2（既習）</button>
+            <button type="button" class="daily-grade-btn" data-dgrade="g3">中3（既習）</button>
+          </div>
+          <p class="daily-scope-desc" id="daily-scope-desc">出題範囲：中1基礎単語・代名詞から毎日ランダム10問</p>
+
+          <div class="daily-actions">
+            <button type="button" id="start-daily5-btn" class="btn-primary daily-start-btn">今日の10問に挑戦 →</button>
+            <button type="button" id="toggle-titles-btn" class="btn-secondary daily-titles-btn" aria-expanded="false">称号一覧 (0/8)</button>
+          </div>
+
+
+          <div class="daily-notify-box" id="daily-notify-box">
+            <div class="daily-notify-top">
+              <div class="daily-notify-label">
+                <strong>未実施リマインダー通知</strong>
+                <span class="daily-notify-status" id="daily-notify-status">通知オフ</span>
+              </div>
+              <button type="button" id="daily-notify-toggle" class="daily-notify-toggle" aria-pressed="false">OFF</button>
+            </div>
+            <div class="daily-notify-controls">
+              <label for="daily-notify-time" class="daily-notify-time-lbl">通知時刻：</label>
+              <input type="time" id="daily-notify-time" class="daily-notify-time" value="20:00">
+              <button type="button" id="daily-notify-test" class="btn-secondary daily-notify-test-btn">テスト通知</button>
+            </div>
+          </div>
+
+          <div class="titles-drawer" id="titles-drawer" style="display:none;">
+            <div class="titles-drawer-head">
+              <strong>継続日数でアンロックできる称号</strong>
+              <span id="daily-best-streak-label">最高記録：0日</span>
+            </div>
+            <div class="titles-grid" id="titles-grid"></div>
+          </div>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="toolbar-group">
+            <span class="toolbar-label">出題形式：</span>
+            <div class="mode-pill-row">
+              <button type="button" class="seg-btn mode-btn active" data-mode="choice">4択クイズ</button>
+              <button type="button" class="seg-btn mode-btn" data-mode="spelling">綴り入力</button>
+              <button type="button" class="seg-btn mode-btn" data-mode="flashcard">フラッシュカード</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <span class="toolbar-label">出題数：</span>
+            <button type="button" class="seg-btn limit-btn" data-limit="5">5問</button>
+            <button type="button" class="seg-btn limit-btn active" data-limit="10">10問</button>
+            <button type="button" class="seg-btn limit-btn" data-limit="20">20問</button>
+            <button type="button" class="seg-btn limit-btn" data-limit="0">全問</button>
+          </div>
+        </div>
+
+        <h2 class="section-heading">ステージを選ぶ</h2>
+        <div class="stage-grid" id="stage-grid"></div>
+      </section>
+
+      <!-- ===== 2. クイズ / 綴り入力 / フラッシュカード画面 ===== -->
+      <section id="view-quiz" class="view">
+        <div class="quiz-hud">
+          <div class="hud-left">
+            <button type="button" id="quiz-back-btn" class="back-btn">← やめる</button>
+            <span class="hud-stage-name" id="hud-stage-name">Stage 1</span>
+          </div>
+          <div class="hud-metrics">
+            <div class="hud-chip">問題 <strong id="hud-count">1/10</strong></div>
+            <div class="hud-chip combo" id="hud-combo-wrap">COMBO <strong id="hud-combo">0</strong></div>
+            <div class="hud-chip">SCORE <strong id="hud-score">0</strong></div>
+          </div>
+        </div>
+
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-inner" id="quiz-progress-inner" style="width:0%"></div>
+        </div>
+
+        <!-- 4択・綴り入力共通の問題カード -->
+        <div class="question-card" id="standard-question-card">
+          <div class="q-meta">
+            <span class="q-badge" id="q-source">Here We Go! 中1</span>
+            <span class="q-badge" id="q-type">4択クイズ</span>
+            <span class="pos-badge pos-noun" id="q-pos-hint" style="display:none;cursor:default;">名詞</span>
+          </div>
+          <h2 class="q-prompt" id="q-prompt">season</h2>
+          <p class="q-sub" id="q-sub">読み：スィーズン</p>
+          <button type="button" id="q-speak-btn" class="speak-btn">発音をきく</button>
+        </div>
+
+        <!-- 4択グリッド -->
+        <div class="choices-grid" id="choices-grid"></div>
+
+        <!-- 綴り入力ボックス -->
+        <div class="spelling-box" id="spelling-box" style="display:none;">
+          <div class="spell-hint-mask" id="spell-hint-mask"></div>
+          <form class="spell-form" id="spell-form" autocomplete="off">
+            <input type="text" id="spell-input" class="spell-input" placeholder="英単語・連語の綴りを入力..." autocapitalize="none" spellcheck="false">
+            <button type="submit" id="spell-submit-btn" class="btn-primary">解答する</button>
+          </form>
+          <div class="spell-actions">
+            <button type="button" id="spell-hint-btn" class="btn-secondary" style="padding:7px 14px;font-size:0.82rem;">ヒントを見る</button>
+            <button type="button" id="spell-giveup-btn" class="btn-secondary" style="padding:7px 14px;font-size:0.82rem;">答えを見る</button>
+          </div>
+        </div>
+
+        <!-- フラッシュカードUI -->
+        <div class="flashcard-stage" id="flashcard-stage" style="display:none;">
+          <div class="flashcard" id="flashcard-card" tabindex="0" role="button" aria-label="カードをめくる">
+            <div id="fc-front">
+              <div class="q-meta">
+                <span class="q-badge" id="fc-source">Here We Go! 中1</span>
+                <span class="pos-badge pos-noun" id="fc-pos-front" style="cursor:default;">名詞</span>
+              </div>
+              <h2 class="q-prompt" id="fc-word">season</h2>
+              <p class="q-sub" id="fc-kana">読み：スィーズン</p>
+              <button type="button" id="fc-speak-front" class="speak-btn">発音をきく</button>
+              <div><span class="fc-tap-hint">カードをタップ（または Space）で裏返す</span></div>
+            </div>
+
+            <div id="fc-back" style="display:none;width:100%;">
+              <div class="explain-header">
+                <span style="font-weight:900;color:var(--primary-dark);font-size:1.05rem;" id="fc-back-meaning">季節</span>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <button type="button" id="fc-save-btn" class="save-deck-btn">＋ マイドパタン</button>
+                  <button type="button" id="fc-pos-back" class="pos-badge pos-noun">品詞：名詞 ↗</button>
+                </div>
+              </div>
+              <div class="explain-body">
+                <div class="illus-box" id="fc-illus"></div>
+                <div>
+                  <div class="explain-word-row">
+                    <span class="explain-word" id="fc-back-word">season</span>
+                    <span class="explain-kana" id="fc-back-kana">(スィーズン)</span>
+                  </div>
+                  <div class="example-box">
+                    <div class="example-en">
+                      <span id="fc-ex-en"></span>
+                      <button type="button" id="fc-speak-ex" class="speak-btn" style="padding:4px 10px;font-size:0.76rem;">例文を発音</button>
+                    </div>
+                    <div class="example-ja" id="fc-ex-ja"></div>
+                  </div>
+                  <p class="tip-line" id="fc-tip"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-controls" id="fc-controls" style="display:none;">
+            <button type="button" id="fc-again-btn" class="btn-again">もう一度（あとで再出題）</button>
+            <button type="button" id="fc-gotit-btn" class="btn-gotit">覚えた！ →</button>
+          </div>
+        </div>
+
+        <!-- 解説カード（4択・綴り入力共通） -->
+        <div class="explain-card" id="explain-card">
+          <div class="explain-header">
+            <span class="explain-verdict ok" id="explain-verdict">正解！</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" id="explain-save-btn" class="save-deck-btn">＋ マイドパタン</button>
+              <button type="button" id="explain-pos" class="pos-badge pos-noun" data-pos-key="noun">品詞：名詞 ↗</button>
+            </div>
+          </div>
+          <div class="explain-body">
+            <div class="illus-box" id="explain-illus"></div>
+            <div>
+              <div class="explain-word-row">
+                <span class="explain-word" id="explain-word">season</span>
+                <span class="explain-kana" id="explain-kana">(スィーズン)</span>
+              </div>
+              <p class="explain-meaning" id="explain-meaning">季節</p>
+              <div class="example-box">
+                <div class="example-en">
+                  <span id="explain-ex-en"></span>
+                  <button type="button" id="explain-speak-btn" class="speak-btn" style="padding:4px 10px;font-size:0.76rem;">例文を発音</button>
+                </div>
+                <div class="example-ja" id="explain-ex-ja"></div>
+              </div>
+              <p class="tip-line" id="explain-tip"></p>
+            </div>
+          </div>
+          <div class="explain-footer">
+            <span style="font-size:0.78rem;color:var(--ink-soft);">品詞バッジで品詞ガイドへ移動できます</span>
+            <button type="button" id="next-q-btn" class="btn-primary">つぎの問題へ →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 3. リザルト画面 ===== -->
+      <section id="view-result" class="view">
+        <div class="result-card">
+          <div class="rank-badge" id="res-rank">S</div>
+          <h2 style="margin:0 0 4px;font-size:1.5rem;font-weight:900;">ステージクリア！</h2>
+          <p style="margin:0;color:var(--ink-muted);font-size:0.9rem;">おつかれさま！習得した単語は記録されました。</p>
+          <div id="res-daily-banner" class="res-daily-banner" style="display:none;"></div>
+          <div class="result-grid">
+            <div class="result-stat">
+              <strong id="res-score">0</strong>
+              <span>獲得スコア</span>
+            </div>
+            <div class="result-stat">
+              <strong id="res-acc">100%</strong>
+              <span>正答率</span>
+            </div>
+            <div class="result-stat">
+              <strong id="res-combo">0 COMBO</strong>
+              <span>最大コンボ</span>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button type="button" id="retry-missed-btn" class="btn-primary" style="display:none;">間違えた問題だけ復習する</button>
+            <button type="button" id="retry-stage-btn" class="btn-secondary">もういちど挑戦</button>
+            <button type="button" id="result-home-btn" class="btn-secondary">ステージ選択へ</button>
+          </div>
+          <div class="missed-list" id="missed-list-wrap" style="display:none;">
+            <h3 style="margin:0 0 10px;font-size:0.95rem;font-weight:800;">今回チェックしたい単語</h3>
+            <div id="missed-items"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 4. マイドパタン画面 ===== -->
+      <section id="view-my" class="view">
+        <div class="my-header-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;font-size:1.2rem;font-weight:900;">マイドパタン（オリジナル単語帳）</h2>
+              <p style="margin:2px 0 0;font-size:0.84rem;color:var(--ink-muted);">検索して保存した単語や、自分で追加した単語・画像からクイズを出題できます。</p>
+            </div>
+            <button type="button" id="open-add-word-btn" class="btn-primary" style="padding:10px 18px;font-size:0.88rem;">＋ オリジナル単語を追加</button>
+          </div>
+
+          <div class="deck-bar" id="deck-bar"></div>
+
+          <div class="inline-create-row">
+            <input type="text" id="new-deck-name" class="field-input" style="max-width:240px;" placeholder="新しい単語帳名（例：中間テスト）">
+            <button type="button" id="create-deck-btn" class="btn-secondary" style="padding:8px 14px;font-size:0.84rem;">＋ 単語帳を作成</button>
+            <button type="button" id="delete-deck-btn" class="btn-secondary" style="padding:8px 14px;font-size:0.84rem;color:#b91c1c;">現在の単語帳を削除</button>
+          </div>
+
+          <div class="deck-play-bar" style="margin-top:14px;">
+            <div class="toolbar-group">
+              <span class="toolbar-label">この単語帳を出題：</span>
+              <button type="button" class="btn-primary my-play-btn" data-play-mode="choice" style="padding:9px 15px;font-size:0.84rem;">4択で挑戦</button>
+              <button type="button" class="btn-secondary my-play-btn" data-play-mode="spelling" style="padding:9px 15px;font-size:0.84rem;">綴り入力で挑戦</button>
+              <button type="button" class="btn-secondary my-play-btn" data-play-mode="flashcard" style="padding:9px 15px;font-size:0.84rem;">フラッシュカード</button>
+            </div>
+            <span id="my-deck-count" style="font-size:0.84rem;font-weight:800;color:var(--ink-muted);">0 語登録中</span>
+          </div>
+        </div>
+
+        <div class="codex-grid" id="my-deck-grid"></div>
+      </section>
+
+      <!-- ===== 5. 単語検索・図鑑画面 ===== -->
+      <section id="view-codex" class="view">
+        <div class="toolbar-card" style="margin-bottom:14px;">
+          <div class="toolbar-group">
+            <span class="toolbar-label">保存先マイドパタン：</span>
+            <select id="codex-target-deck" class="filter-select" style="padding:7px 12px;font-size:0.84rem;"></select>
+          </div>
+          <span style="font-size:0.8rem;color:var(--ink-muted);">各カードの「＋ マイドパタン」で即保存できます</span>
+        </div>
+
+        <div class="codex-controls">
+          <input type="search" id="codex-search" class="search-input" placeholder="2,620語＋複数形・過去形などの変化形を検索（英単語・日本語・読み）...">
+          <select id="codex-stage" class="filter-select" aria-label="ステージで絞り込み">
+            <option value="all">すべてのステージ</option>
+            <option value="s1">Stage 1: 中1・基礎単語</option>
+            <option value="s2">Stage 2: 中2・標準単語</option>
+            <option value="s3">Stage 3: 中3・高校入試・英検3級</option>
+            <option value="s4">Stage 4: 重要連語・熟語</option>
+            <option value="s5">Stage 5: 代名詞の変化</option>
+            <option value="s_irreg">Stage 6: 不規則動詞の変化</option>
+            <option value="custom">自分で追加した単語</option>
+            <option value="inflections">変化形のみ（複数形・過去形など・出題対象外）</option>
+          </select>
+          <select id="codex-pos" class="filter-select" aria-label="品詞で絞り込み">
+            <option value="all">すべての品詞</option>
+            <option value="noun">名詞</option>
+            <option value="verb">動詞</option>
+            <option value="adj">形容詞</option>
+            <option value="adv">副詞</option>
+            <option value="prep">前置詞</option>
+            <option value="conj">接続詞</option>
+            <option value="aux">助動詞</option>
+            <option value="pron">代名詞</option>
+            <option value="phrase">連語・熟語</option>
+          </select>
+        </div>
+        <p id="codex-count" style="margin:0 0 12px;font-size:0.84rem;font-weight:700;color:var(--ink-muted);"></p>
+        <div class="codex-grid" id="codex-grid"></div>
+        <div class="load-more-wrap" id="codex-more-wrap" style="display:none;">
+          <button type="button" id="codex-more-btn" class="btn-secondary">さらに50語を表示する</button>
+        </div>
+      </section>
+
+      <!-- ===== 5.5 前置詞コアイメージ図鑑 ===== -->
+      <section id="view-prepositions" class="view">
+        <div class="my-header-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;font-size:1.22rem;font-weight:900;">前置詞コアイメージ図鑑（全35語）</h2>
+              <p style="margin:3px 0 0;font-size:0.86rem;color:var(--ink-muted);">前置詞は日本語訳を丸暗記するより、1つの「空間コアイメージ」をイラストでつかむと場所・時間・熟語まで一気に理解できます。</p>
+            </div>
+            <button type="button" id="start-prep-quiz-btn" class="btn-primary" style="padding:10px 18px;font-size:0.88rem;">前置詞クイズに挑戦 →</button>
+          </div>
+          <div class="deck-bar" id="prep-cat-bar">
+            <button type="button" class="deck-pill active" data-pcat="all">すべて (35)</button>
+            <button type="button" class="deck-pill" data-pcat="space">位置・空間 (13)</button>
+            <button type="button" class="deck-pill" data-pcat="move">方向・動き (12)</button>
+            <button type="button" class="deck-pill" data-pcat="time">時間・関係 (10)</button>
+          </div>
+        </div>
+
+        <h3 class="section-heading" style="margin-top:4px;">テストで差がつく！まぎらわしい前置詞の比較</h3>
+        <div class="prep-compare-grid" id="prep-compare-grid"></div>
+
+        <h3 class="section-heading">コアイメージで覚える重要前置詞</h3>
+        <div class="prep-guide-grid" id="prep-guide-grid"></div>
+      </section>
+
+      <!-- ===== 6. 品詞ガイド & 代名詞変化表 ===== -->
+      <section id="view-grammar" class="view">
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" data-gtab="pos">品詞の役割図鑑（全9品詞）</button>
+          <button type="button" class="sub-tab" data-gtab="pron">代名詞の変化マスター表</button>
+          <button type="button" class="sub-tab" data-gtab="irreg">不規則動詞の変化マスター表</button>
+        </div>
+
+        <div id="grammar-pos-panel">
+          <p style="margin:0 0 14px;font-size:0.9rem;color:var(--ink-muted);">
+            品詞がわかると、英語の語順やテストの穴埋めが一気に解きやすくなります。
+          </p>
+          <div class="pos-grid" id="pos-grid"></div>
+        </div>
+
+        <div id="grammar-pron-panel" style="display:none;">
+          <div class="pronoun-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;font-size:1.08rem;font-weight:900;">代名詞の格変化表（セルをタップして例文を確認）</h2>
+                <p style="margin:2px 0 0;font-size:0.82rem;color:var(--ink-muted);">主格（〜は）・所有格（〜の）・目的格（〜を/に）・所有代名詞（〜のもの）・再帰代名詞（〜自身）</p>
+              </div>
+              <button type="button" id="go-pronoun-stage-btn" class="btn-primary" style="padding:8px 16px;font-size:0.84rem;">代名詞ステージに挑戦 →</button>
+            </div>
+            <table class="pronoun-table">
+              <thead>
+                <tr>
+                  <th>人称</th>
+                  <th>主格（〜は）</th>
+                  <th>所有格（〜の）</th>
+                  <th>目的格（〜を/に）</th>
+                  <th>所有代名詞</th>
+                  <th>再帰代名詞</th>
+                </tr>
+              </thead>
+              <tbody id="pronoun-tbody"></tbody>
+            </table>
+
+            <div class="pronoun-inspector">
+              <div>
+                <div style="font-weight:900;font-size:1.05rem;color:var(--primary-dark);" id="pron-ins-word">I（主格）</div>
+                <div style="font-size:0.9rem;font-weight:700;margin-top:2px;" id="pron-ins-ex">I like music. — 私は音楽が好きです。</div>
+                <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:2px;" id="pron-ins-tip"></div>
+              </div>
+              <button type="button" id="pron-ins-speak" class="speak-btn" data-speak-text="I like music.">例文を発音</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="grammar-irreg-panel" style="display:none;">
+          <div class="pronoun-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;font-size:1.08rem;font-weight:900;">不規則動詞の変化マスター表（全60語）</h2>
+                <p style="margin:2px 0 0;font-size:0.82rem;color:var(--ink-muted);">A-B-C型・A-B-B型・A-B-A型・A-A-A型の4パターンで整理。行の発音ボタンで3変化をリズム音読できます。</p>
+              </div>
+              <button type="button" id="go-irreg-stage-btn" class="btn-primary" style="padding:8px 16px;font-size:0.84rem;">不規則動詞ステージに挑戦 →</button>
+            </div>
+            <div class="deck-bar" id="irreg-pattern-bar" style="margin-bottom:12px;">
+              <button type="button" class="deck-pill active" data-ipat="all">すべて (60)</button>
+              <button type="button" class="deck-pill" data-ipat="A-B-C型">A-B-C型 (24)</button>
+              <button type="button" class="deck-pill" data-ipat="A-B-B型">A-B-B型 (26)</button>
+              <button type="button" class="deck-pill" data-ipat="A-B-A型">A-B-A型 (3)</button>
+              <button type="button" class="deck-pill" data-ipat="A-A-A型">A-A-A型 (7)</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="pronoun-table irreg-table">
+                <thead>
+                  <tr>
+                    <th>原形</th>
+                    <th>過去形</th>
+                    <th>過去分詞</th>
+                    <th>意味</th>
+                    <th>型</th>
+                    <th>発音</th>
+                  </tr>
+                </thead>
+                <tbody id="irreg-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 7. オンラインランキング ===== -->
+      <section id="view-ranking" class="view">
+        <div class="ranking-head-card">
+          <div class="ranking-head-top">
+            <div>
+              <h2 class="ranking-title">オンラインランキング</h2>
+              <p class="ranking-sub">継続日数と累計スコアの2部門で全国・学校の仲間と競えます。</p>
+            </div>
+            <div class="ranking-head-actions">
+              <span id="ranking-conn-pill" class="ranking-conn-pill">接続確認中…</span>
+              <button type="button" id="ranking-refresh-btn" class="btn-secondary ranking-refresh-btn">最新に更新</button>
+            </div>
+          </div>
+
+          <div class="ranking-my-box">
+            <div class="ranking-my-stats">
+              <div class="ranking-stat-chip">
+                <span class="ranking-stat-lbl">あなたの継続日数</span>
+                <strong id="rank-my-streak">0日</strong>
+              </div>
+              <div class="ranking-stat-chip">
+                <span class="ranking-stat-lbl">あなたの累計スコア</span>
+                <strong id="rank-my-score">0 pt</strong>
+              </div>
+              <div class="ranking-stat-chip">
+                <span class="ranking-stat-lbl">現在順位（継続 / スコア）</span>
+                <strong id="rank-my-pos">- / -</strong>
+              </div>
+            </div>
+
+            <div class="ranking-form">
+              <div class="ranking-anon-id">あなたの匿名ID：<strong id="rank-my-anon-id">プレイヤー #----</strong></div>
+              <div class="ranking-form-btns">
+                <button type="button" id="ranking-submit-btn" class="btn-primary ranking-submit-btn">記録を送信・更新</button>
+                <button type="button" id="ranking-leave-btn" class="btn-secondary ranking-leave-btn">非表示にする</button>
+              </div>
+            </div>
+            <p class="ranking-form-note" id="ranking-form-note">ニックネーム登録は不要です。匿名IDで自動参加し、クイズ終了や「今日の10問」クリア時に記録が自動更新されます。</p>
+          </div>
+        </div>
+
+        <div class="sub-tabs" id="ranking-tab-bar" role="tablist">
+          <button type="button" class="sub-tab ranking-tab active" data-rtab="streak" role="tab" aria-selected="true">継続日数ランキング</button>
+          <button type="button" class="sub-tab ranking-tab" data-rtab="score" role="tab" aria-selected="false">スコアランキング</button>
+        </div>
+
+        <div class="ranking-board-card">
+          <div class="ranking-board-meta">
+            <span id="ranking-board-title">継続日数トップ50</span>
+            <span id="ranking-total-players">参加者：0人</span>
+          </div>
+          <div id="ranking-list" class="ranking-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== オリジナル単語追加モーダル ===== -->
+  <div id="add-word-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-word-title">
+    <div class="modal-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <h3 id="add-word-title" style="margin:0;font-size:1.15rem;font-weight:900;">オリジナル単語をマイドパタンに追加</h3>
+        <button type="button" id="close-add-modal" class="back-btn">閉じる</button>
+      </div>
+      <form id="add-word-form" class="form-grid">
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="add-word-en">英単語・連語 *</label>
+            <input type="text" id="add-word-en" class="field-input" required placeholder="例：adventure">
+          </div>
+          <div>
+            <label class="field-label" for="add-word-kana">読み（カタカナ）</label>
+            <input type="text" id="add-word-kana" class="field-input" placeholder="例：アドヴェンチャー">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="add-word-pos">品詞 *</label>
+            <select id="add-word-pos" class="field-input">
+              <option value="noun">名詞</option>
+              <option value="verb">動詞</option>
+              <option value="adj">形容詞</option>
+              <option value="adv">副詞</option>
+              <option value="prep">前置詞</option>
+              <option value="conj">接続詞</option>
+              <option value="aux">助動詞</option>
+              <option value="pron">代名詞</option>
+              <option value="phrase">連語・熟語</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="add-word-ja">日本語の意味 *</label>
+            <input type="text" id="add-word-ja" class="field-input" required placeholder="例：冒険">
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="add-word-ex-en">例文（英語）</label>
+          <input type="text" id="add-word-ex-en" class="field-input" placeholder="例：Life is a great adventure.">
+        </div>
+        <div>
+          <label class="field-label" for="add-word-ex-ja">例文の日本語訳</label>
+          <input type="text" id="add-word-ex-ja" class="field-input" placeholder="例：人生はすばらしい冒険です。">
+        </div>
+        <div>
+          <label class="field-label" for="add-word-tip">覚え方・メモ</label>
+          <input type="text" id="add-word-tip" class="field-input" placeholder="例：テストに出そうなポイント">
+        </div>
+        <div>
+          <label class="field-label" for="add-word-img">イメージ画像（任意・自動リサイズ保存）</label>
+          <input type="file" id="add-word-img" accept="image/*" class="field-input" style="padding:7px;">
+          <div class="img-preview-wrap">
+            <div class="img-preview-box" id="add-img-preview">画像なし</div>
+            <button type="button" id="clear-add-img" class="btn-secondary" style="padding:6px 12px;font-size:0.78rem;">画像をクリア</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+          <button type="button" id="cancel-add-modal" class="btn-secondary">キャンセル</button>
+          <button type="submit" class="btn-primary">マイドパタンに追加する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ===== 教師用アクティブユーザー確認モーダル ===== -->
+  <div id="teacher-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+    <div class="modal-panel teacher-modal-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <h3 id="teacher-modal-title" style="margin:0;font-size:1.15rem;font-weight:900;">教師用ダッシュボード</h3>
+        <button type="button" id="close-teacher-modal" class="back-btn">閉じる</button>
+      </div>
+
+      <div id="teacher-login-pane">
+        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-muted);">
+          現在ドパタンを利用中のアクティブユーザー数を確認するには、教師用パスワードを入力してください。
+        </p>
+        <form id="teacher-login-form" class="form-grid" autocomplete="off">
+          <div>
+            <label class="field-label" for="teacher-password-input">教師用パスワード</label>
+            <input type="password" id="teacher-password-input" class="field-input" inputmode="numeric" placeholder="パスワードを入力..." required>
+          </div>
+          <p id="teacher-error" class="teacher-error" role="alert" style="display:none;"></p>
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button type="button" id="cancel-teacher-modal" class="btn-secondary">キャンセル</button>
+            <button type="submit" class="btn-primary">認証する</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="teacher-dash-pane" style="display:none;">
+        <div class="teacher-hero">
+          <span class="teacher-source-badge" id="teacher-source-badge">リアルタイム集計</span>
+          <div class="teacher-count-row">
+            <strong id="teacher-active-count">1</strong>
+            <span>人アクティブ</span>
+          </div>
+          <p class="teacher-sub-note" id="teacher-window-note">直近90秒以内に操作・接続があるセッション数</p>
+        </div>
+
+        <div class="teacher-breakdown-box">
+          <div class="teacher-breakdown-head">
+            <span>画面・ステージ別内訳</span>
+            <span id="teacher-updated-at" style="font-weight:600;color:var(--ink-soft);">--:--:--</span>
+          </div>
+          <div id="teacher-stage-breakdown" class="teacher-stage-list"></div>
+        </div>
+
+        <details class="teacher-endpoint-box">
+          <summary>オンライン接続先設定（Cloudflare Pages連携）</summary>
+          <p class="teacher-endpoint-note">
+            Cloudflare Pages に公開すると自動で <code>/api/presence</code> にオンライン接続します。別の端末やローカルHTMLから集計先を指定したい場合は URL を入力してください。
+          </p>
+          <div class="teacher-endpoint-row">
+            <input type="url" id="teacher-endpoint-input" class="field-input" placeholder="例：https://your-dopatan.pages.dev/api/presence">
+            <button type="button" id="teacher-endpoint-save" class="btn-secondary" style="padding:8px 12px;font-size:0.8rem;white-space:nowrap;">保存</button>
+          </div>
+        </details>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button type="button" id="teacher-logout-btn" class="back-btn">ロックする</button>
+          <button type="button" id="teacher-refresh-btn" class="btn-primary" style="padding:9px 18px;font-size:0.86rem;">今すぐ更新</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/illustrations.js"></script>
+  <script src="js/data-words.js"></script>
+  <script src="js/data-grammar.js"></script>
+  <script src="js/app.js"></script>
+  <script src="../js/motivation.js?v=v32"></script>
+</body>
+</html>

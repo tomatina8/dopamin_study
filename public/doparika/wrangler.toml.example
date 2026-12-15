@@ -1,0 +1,16 @@
+# ドパリカ (DOPARIKA) - Cloudflare Pages 設定ファイル
+name = "doparika"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "."
+
+# [[kv_namespaces]]
+# binding = "DOPARIKA_PRESENCE"
+# id = "YOUR_PRESENCE_KV_NAMESPACE_ID"
+
+# [[kv_namespaces]]
+# binding = "DOPARIKA_PUSH"
+# id = "YOUR_DOPARIKA_PUSH_KV_NAMESPACE_ID"
+
+# [[kv_namespaces]]
+# binding = "DOPARIKA_RANKING" # 未設定時は DOPARIKA_PRESENCE を自動共有
+# id = "YOUR_RANKING_KV_NAMESPACE_ID"

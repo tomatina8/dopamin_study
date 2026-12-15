@@ -1,0 +1,11 @@
+# ドパシャカイ (DOPASHAKAI) - 今日の5問 バックグラウンドPush配信 Cron Worker
+name = "dopashakai-push-cron"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "DOPASHAKAI_PUSH"
+id = "YOUR_DOPASHAKAI_PUSH_KV_NAMESPACE_ID"

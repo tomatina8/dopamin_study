@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrNotice from '../../../components/PrNotice.astro';
+import AppLaunchCta from '../../../components/AppLaunchCta.astro';
+import AffiliateCard from '../../../components/AffiliateCard.astro';
+import { loadAllUnits } from '../../../lib/loadUnits.mjs';
+
+export function getStaticPaths() {
+  const units = loadAllUnits();
+  return units.map((unit) => ({
+    params: { subject: unit.subject, unit: unit.id },
+    props: { unit },
+  }));
+}
+
+const { unit } = Astro.props;
+const pagePath = `/study/${unit.subject}/${unit.id}/`;
+const pageTitle = `${unit.title}の要点まとめ｜${unit.subjectName}`;
+const pageDesc = `${unit.subjectShort}「${unit.title}」の重要ポイント・よくあるミス・整理表をわかりやすく解説。${unit.summary}`.slice(0, 155);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'ドパ勉', item: 'https://dopaben.pages.dev/' },
+    { '@type': 'ListItem', position: 2, name: '単元別解説', item: 'https://dopaben.pages.dev/study/' },
+    { '@type': 'ListItem', position: 3, name: unit.subjectName, item: `https://dopaben.pages.dev/study/#${unit.subject}` },
+    { '@type': 'ListItem', position: 4, name: unit.title, item: `https://dopaben.pages.dev${pagePath}` },
+  ],
+};
+---
+<BaseLayout title={pageTitle} description={pageDesc} canonicalPath={pagePath} jsonLd={jsonLd}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a>
+    <span>/</span>
+    <a href="/study/">単元別解説</a>
+    <span>/</span>
+    <a href={`/study/#${unit.subject}`}>{unit.subjectShort}</a>
+    <span>/</span>
+    <span>{unit.title}</span>
+  </nav>
+
+  <!-- 景品表示法（ステマ規制）対応: ページ下部にPR教材カードを置くため上部に明示 -->
+  <PrNotice />
+
+  <article>
+    <div style="margin-bottom:8px;">
+      <span class="badge">{unit.subjectShort}</span>
+      {unit.grade && <span class="badge">{unit.grade}</span>}
+      {unit.fieldLabel && <span class="badge">{unit.fieldLabel}</span>}
+    </div>
+
+    <h1 style="margin:6px 0 8px; line-height:1.35;">{unit.title}</h1>
+    {unit.subtitle && <p style="margin:0 0 18px; color:#475569; font-weight:600;">{unit.subtitle}</p>}
+
+    {unit.summary && (
+      <section class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">この単元の要点</h2>
+        <p style="margin:0;">{unit.summary}</p>
+      </section>
+    )}
+
+    {unit.points.length > 0 && (
+      <section class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">テストで押さえる重要ポイント</h2>
+        <ul style="margin:0; padding-left:20px;">
+          {unit.points.map((pt) => <li style="margin-bottom:6px;">{pt}</li>)}
+        </ul>
+      </section>
+    )}
+
+    {unit.sections.length > 0 && (
+      <section class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">詳しい解説</h2>
+        {unit.sections.map((sec) => (
+          <div style="margin-bottom:14px;">
+            <h3 style="margin:0 0 4px; font-size:1.02rem;">{sec.title}</h3>
+            <p style="margin:0; color:#334155;">{sec.body}</p>
+          </div>
+        ))}
+      </section>
+    )}
+
+    {unit.table && (
+      <section class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">整理表</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {unit.table.headers.map((h) => <th>{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {unit.table.rows.map((row) => (
+                <tr>
+                  {row.map((cell) => <td>{cell}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    {unit.pitfall && (
+      <section class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">よくあるミスと正しい考え方</h2>
+        <div class="pitfall-grid">
+          {unit.pitfall.bad && (
+            <div class="pitfall-bad">
+              <strong style="color:#b91c1c;">× よくある誤答</strong>
+              <p style="margin:6px 0 0;">{unit.pitfall.bad}</p>
+            </div>
+          )}
+          {unit.pitfall.good && (
+            <div class="pitfall-good">
+              <strong style="color:#047857;">○ 正しい考え方</strong>
+              <p style="margin:6px 0 0;">{unit.pitfall.good}</p>
+            </div>
+          )}
+        </div>
+        {unit.pitfall.note && (
+          <p style="margin:10px 0 0; font-size:0.9rem; color:#475569;">補足：{unit.pitfall.note}</p>
+        )}
+      </section>
+    )}
+
+    <AppLaunchCta subjectName={unit.subjectName} appUrl={unit.appUrl} unitTitle={unit.title} />
+
+    <!-- ▼ 収益化枠：ASP審査通過後、href を正式なアフィリエイトリンクへ差し替えてください -->
+    <AffiliateCard
+      badge="PR・保護者・受験生向け"
+      title={`【${unit.subjectShort}対策】さらに記述・応用問題まで固めたい方へ`}
+      summary="ドパ勉の無料アプリで基礎を固めたあと、紙のワークや映像授業・添削指導を組み合わせると定期テスト・高校入試の得点力が安定します。"
+      points={[
+        '苦手単元だけを映像授業でピンポイント復習できる教材を比較しています',
+        '無料体験・資料請求だけで試せるサービスを中心にまとめています',
+      ]}
+      ctaLabel="おすすめ教材・通信教育の比較を見る"
+      affiliateUrl="/guide/best-workbooks/"
+      caution="※上記リンクはサイト内の比較ガイドページ（PR表記あり）へ移動します。外部ASPリンクへ直接差し替えることも可能です。"
+    />
+  </article>
+</BaseLayout>

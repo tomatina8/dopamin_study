@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SUBJECT_META, loadUnitsBySubject } from '../../lib/loadUnits.mjs';
+
+const subjectEntries = Object.values(SUBJECT_META).map((meta) => ({
+  meta,
+  units: loadUnitsBySubject(meta.slug),
+}));
+const totalCount = subjectEntries.reduce((sum, item) => sum + item.units.length, 0);
+---
+<BaseLayout
+  title="中学4教科 全96単元の要点解説一覧"
+  description="中学理科・数学・社会・英文法の全96単元を無料で学べる要点解説一覧。各単元ページから広告なしの演習アプリへ直接移動できます。"
+  canonicalPath="/study/"
+>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">ホーム</a> <span>/</span> <span>単元別解説一覧</span>
+  </nav>
+
+  <h1>中学4教科 単元別要点解説（全{totalCount}単元）</h1>
+  <p style="color: #475569;">
+    高校入試・定期テスト対策向けに、ドパ勉の学習データから自動生成した単元別の要点まとめです。
+    調べたい単元を選んで復習し、そのまま広告なしの演習アプリで定着チェックができます。
+  </p>
+
+  {subjectEntries.map(({ meta, units }) => (
+    <section class="card" id={meta.slug}>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0; font-size:1.25rem;">{meta.name}（{units.length}単元）</h2>
+        <a href={meta.appUrl} style="font-size:0.9rem; font-weight:700;">アプリを開く →</a>
+      </div>
+      <p style="margin:8px 0 14px; font-size:0.92rem; color:#475569;">{meta.description}</p>
+      <ul style="margin:0; padding-left:20px; columns: 1; list-style: disc;">
+        {units.map((u) => (
+          <li style="margin-bottom:6px;">
+            <span class="badge">{u.grade || u.fieldLabel}</span>
+            <a href={`/study/${meta.slug}/${u.id}/`}>{u.title}</a>
+            {u.subtitle && <span style="color:#64748b; font-size:0.86rem;"> — {u.subtitle}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>

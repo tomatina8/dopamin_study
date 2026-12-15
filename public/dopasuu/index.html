@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+  <title>ドパスウ — 中学数学 高校入試完全攻略アプリ</title>
+  <meta name="description" content="中学数学4分野（数と式・関数・図形・データの活用と確率）を定義・基礎から高校入試発展レベルまで徹底攻略。3D図解・解説動画（MP4）、苦手単元優先の今日の5問、任意の手書き答案写真添削に対応。">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css?v=v34">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <span class="brand-icon">📐</span>
+        <div>
+          <div class="brand-name">ドパスウ <span class="brand-sub">DOPASUU</span></div>
+          <div class="brand-tagline">中学数学 高校入試完全攻略</div>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="メインナビゲーション">
+        <button type="button" class="nav-btn active" data-view="home">📚 単元一覧</button>
+        <button type="button" class="nav-btn" data-view="flow">🧭 公式・定理マップ</button>
+        <button type="button" class="nav-btn" data-view="glossary">📖 用語辞典</button>
+        <button type="button" class="nav-btn" data-view="exam">🏆 入試実戦模試</button>
+        <button type="button" class="nav-btn" data-view="grader">📸 答案添削</button>
+      </nav>
+
+      <div class="header-actions">
+          <a href="../" class="dopa-hub-link" title="ドパ勉シリーズ（全5教科ハブ）へ移動">🏠 ドパ勉</a>
+          <a href="../battle.html" class="dopa-hub-link" title="60秒スピードアタック &amp; 5教科ボス戦" style="background:#0f172a;color:#fff;border-color:#0f172a;">⚔️ バトル</a>
+        <button type="button" id="sfx-toggle" class="icon-pill" title="効果音 ON/OFF">🔊</button>
+        <button type="button" id="open-ranking-btn" class="dopa-rank-trigger" title="オンラインランキング">🏆 ランキング</button>
+        <button type="button" id="teacher-btn" class="icon-pill" title="先生用アクティブモニター">👩‍🏫</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="app-view">
+      <div class="hero-card" style="background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#0284c7 100%);color:#fff;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 12px 28px rgba(79,70,229,0.22);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+          <div>
+            <span style="display:inline-block;background:rgba(255,255,255,0.18);padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:800;margin-bottom:6px;">中学1年〜3年・高校入試完全対応</span>
+            <h1 style="margin:0 0 6px;font-size:1.38rem;line-height:1.3;">定義から入試発展まで一気通貫「ドパスウ」</h1>
+            <p style="margin:0;font-size:0.86rem;opacity:0.94;line-height:1.55;">
+              全24単元の<strong>3D図解・解説動画（MP4）</strong>・<strong>アニメーション図解</strong>・<strong>基礎〜入試発展806問</strong>。<br>
+              単元学習は「定義と基礎」に集中し、演習問題ではノートと手書き添削で入試レベルを突破！
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="hero-flow-podcast-btn" class="btn-primary" style="background:#fff;color:#312e81;">🎬 全体マップ動画を見る</button>
+          </div>
+        </div>
+        <div id="home-stats-row" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.2);font-size:0.82rem;"></div>
+      </div>
+
+      <!-- Daily 5 Weak-Unit Adaptive Card -->
+      <div id="daily-challenge-card" class="card" style="margin-bottom:16px;"></div>
+
+      <!-- Filters -->
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <div class="mode-pill-row" id="field-filters">
+            <button type="button" class="seg-btn active" data-field="all">全分野 (24)</button>
+            <button type="button" class="seg-btn" data-field="num">🔢 数と式 (6)</button>
+            <button type="button" class="seg-btn" data-field="func">📈 関数 (6)</button>
+            <button type="button" class="seg-btn" data-field="geo">📐 図形 (6)</button>
+            <button type="button" class="seg-btn" data-field="stat">🎲 データ・確率 (6)</button>
+          </div>
+          <div class="mode-pill-row" id="grade-filters">
+            <button type="button" class="seg-btn active" data-grade="all">全学年</button>
+            <button type="button" class="seg-btn" data-grade="g1">中1</button>
+            <button type="button" class="seg-btn" data-grade="g2">中2</button>
+            <button type="button" class="seg-btn" data-grade="g3">中3</button>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <input type="search" id="unit-search" placeholder="単元名・公式・キーワードで検索（例：二次方程式、三平方、箱ひげ図）" style="width:100%;padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:0.88rem;">
+        </div>
+      </div>
+
+      <!-- Unit Grid -->
+      <div id="unit-grid" class="unit-grid"></div>
+    </section>
+
+    <!-- ==================== UNIT VIEW ==================== -->
+    <section id="view-unit" class="app-view" hidden>
+      <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <button type="button" id="back-to-home" class="btn-secondary">← 単元一覧へ戻る</button>
+        <div id="unit-nav-links" style="display:flex;gap:8px;"></div>
+      </div>
+      <div id="unit-header-box" class="card" style="margin-bottom:14px;"></div>
+      <div class="step-tabs" id="unit-step-tabs">
+        <button type="button" class="seg-btn active" data-step="lesson">STEP 1 解説・例題</button>
+        <button type="button" class="seg-btn" data-step="terms">STEP 2 用語</button>
+        <button type="button" class="seg-btn" data-step="check">STEP 3 基礎5問</button>
+        <button type="button" class="seg-btn" data-step="drill">STEP 4 演習・入試</button>
+      </div>
+      <div id="unit-stage"></div>
+    </section>
+
+    <!-- ==================== FLOW & FORMULA MAP VIEW ==================== -->
+    <section id="view-flow" class="app-view" hidden>
+      <div id="flow-stage"></div>
+    </section>
+
+    <!-- ==================== GLOSSARY VIEW ==================== -->
+    <section id="view-glossary" class="app-view" hidden>
+      <div class="card" style="margin-bottom:14px;">
+        <h2 style="margin:0 0 6px;font-size:1.15rem;">📖 中学数学 用語・公式辞典 ＆ マイドパスウ</h2>
+        <p style="margin:0 0 10px;font-size:0.84rem;color:#475569;">定義・公式・定理を検索して、苦手な用語は「⭐ マイドパスウ」に保存していつでも見直せます。</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input type="search" id="glossary-search" placeholder="用語・公式を検索（例：絶対値、変化の割合、相似、四分位範囲）" style="flex:1;min-width:200px;padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.86rem;">
+          <button type="button" id="glossary-my-toggle" class="seg-btn">⭐ マイドパスウのみ</button>
+        </div>
+      </div>
+      <div id="glossary-list" class="glossary-grid"></div>
+    </section>
+
+    <!-- ==================== EXAM VIEW ==================== -->
+    <section id="view-exam" class="app-view" hidden>
+      <div id="exam-stage"></div>
+    </section>
+
+    <!-- ==================== GRADER VIEW ==================== -->
+    <section id="view-grader" class="app-view" hidden>
+      <div id="grader-tab-stage"></div>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div id="video-modal" class="video-modal" hidden></div>
+  <div id="grader-modal" class="grader-modal" hidden></div>
+  <div id="teacher-modal" class="video-modal" hidden></div>
+    <div id="word-popover" class="word-popover" role="dialog" aria-label="用語の解説" style="display:none;">
+    <div class="wp-head">
+      <div class="wp-title-wrap">
+        <strong class="wp-word" id="wp-word">用語</strong>
+        <span class="wp-kana" id="wp-kana"></span>
+      </div>
+      <div class="wp-head-right">
+        <span class="wp-pos" id="wp-pos">数学</span>
+        <button type="button" id="wp-close" class="wp-close-btn" aria-label="閉じる">×</button>
+      </div>
+    </div>
+    <div class="wp-meaning" id="wp-meaning"></div>
+    <div class="wp-foot">
+      <button type="button" id="wp-my-btn" class="wp-my-btn">☆ マイドパスウに追加</button>
+      <button type="button" id="wp-unit-btn" class="wp-unit-btn" style="display:none;">📖 この単元を開く</button>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Scripts -->
+  <script src="js/sound.js"></script>
+  <script src="js/presence.js"></script>
+  <script src="js/pwa.js?v=v30"></script>
+  <script src="js/data-num.js"></script>
+  <script src="js/data-func.js"></script>
+  <script src="js/data-geo.js"></script>
+  <script src="js/data-stat.js"></script>
+  <script src="js/data-flow.js"></script>
+  <script src="js/data-exam.js"></script>
+  <script src="js/term-dict.js?v=v27"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.DopasugakuTex && window.DopasugakuTex.retypesetAll()"></script>
+  <script src="js/math-tex.js?v=v27"></script>
+  <script src="js/math-viz.js"></script>
+  <script src="js/podcast-scripts.js?v=v27"></script>
+  <script src="js/video-player.js?v=v27"></script>
+  <script src="js/grader.js"></script>
+  <script src="js/ranking.js?v=v30"></script>
+  <script src="js/app.js?v=v30"></script>
+  <script src="../js/motivation.js?v=v32"></script>
+  <script src="../js/red-sheet.js?v=v33"></script>
+</body>
+</html>

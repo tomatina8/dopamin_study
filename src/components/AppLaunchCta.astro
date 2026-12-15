@@ -1,0 +1,19 @@
+---
+interface Props {
+  subjectName: string;
+  appUrl: string;
+  unitTitle?: string;
+}
+const { subjectName, appUrl, unitTitle } = Astro.props;
+---
+<section class="card" style="background: #eff6ff; border-color: #bfdbfe;">
+  <h2 style="margin: 0 0 6px; font-size: 1.15rem;">
+    この単元を無料で演習する（広告なし・登録不要）
+  </h2>
+  <p style="margin: 0 0 14px; color: #1e3a8a; font-size: 0.94rem;">
+    {unitTitle ? `「${unitTitle}」の解説を読んだら、` : ''}{subjectName}の演習アプリで一問一答・確認テスト・音声ポッドキャストをすぐに試せます。
+  </p>
+  <a class="btn-primary" href={appUrl}>
+    {subjectName}アプリを開く →
+  </a>
+</section>

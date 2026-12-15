@@ -1,0 +1,48 @@
+---
+/**
+ * アフィリエイト紹介カード（景品表示法＋Google検索スパムポリシー対応）
+ * - rel="sponsored noopener noreferrer" を自動付与
+ * - URLをASP発行の正規アフィリエイトリンクへ差し替えて使用してください
+ * - 価格・キャンペーン期間などの表記は必ず公式サイトの最新情報と一致させてください（有利誤認防止）
+ */
+interface Props {
+  badge?: string;
+  title: string;
+  summary: string;
+  points: string[];
+  ctaLabel: string;
+  affiliateUrl: string;
+  caution?: string;
+}
+
+const {
+  badge = 'PR・おすすめ教材',
+  title,
+  summary,
+  points,
+  ctaLabel,
+  affiliateUrl,
+  caution = '※料金・キャンペーン内容は変更される場合があります。最新情報は必ず公式サイトでご確認ください。',
+} = Astro.props;
+---
+<section class="card" style="border-left: 4px solid #2563eb;">
+  <div style="margin-bottom: 6px;">
+    <span class="badge">{badge}</span>
+  </div>
+  <h3 style="margin: 4px 0 8px; font-size: 1.15rem;">{title}</h3>
+  <p style="margin: 0 0 10px; color: #334155;">{summary}</p>
+  <ul style="margin: 0 0 14px; padding-left: 20px;">
+    {points.map((pt) => <li>{pt}</li>)}
+  </ul>
+  <div>
+    <a
+      class="btn-primary"
+      href={affiliateUrl}
+      target="_blank"
+      rel="sponsored noopener noreferrer"
+    >
+      {ctaLabel} →
+    </a>
+  </div>
+  <p style="margin: 10px 0 0; font-size: 0.78rem; color: #64748b;">{caution}</p>
+</section>

@@ -1,0 +1,16 @@
+# ドパシャカイ (DOPASHAKAI) - Cloudflare Pages 設定ファイル
+name = "dopashakai"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "."
+
+# [[kv_namespaces]]
+# binding = "DOPASHAKAI_PRESENCE"
+# id = "YOUR_PRESENCE_KV_NAMESPACE_ID"
+
+# [[kv_namespaces]]
+# binding = "DOPASHAKAI_PUSH"
+# id = "YOUR_DOPASHAKAI_PUSH_KV_NAMESPACE_ID"
+
+# [[kv_namespaces]]
+# binding = "DOPASHAKAI_RANKING" # 未設定時は DOPASHAKAI_PRESENCE を自動共有
+# id = "YOUR_RANKING_KV_NAMESPACE_ID"
