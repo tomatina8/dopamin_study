@@ -70,21 +70,33 @@ window.DopaTex = window.DopasugakuTex = (function () {
   function isGenuineMath(seg) {
     const t = seg.trim();
     if (t.length < 2) return false;
-    // Skip pure plain numbers or dates or step numbers like "1", "2026", "40"
-    if (/^[0-9.,:°]+$/.test(t)) return false;
+    // Plain numbers, dates, times, versions, counters, units, labels
+    if (/^[0-9.,:°%]+$/.test(t)) return false;
     if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(t)) return false;
-    // Skip pure English words (like "STEP", "NG", "OK", "Q1", "Q2", "Q3", "cm", "AI", "PDF", "V1.3")
+    if (/^\d{4}[\/\-]\d{1,2}(?:[\/\-]\d{1,2})?$/.test(t)) return false;
     if (/^[A-Za-z]{2,}$/.test(t)) return false;
-    if (/^(?:STEP\s*\d|Q[123]|V\d+(?:\.\d+)?|cm²?|m²?|km|kg|g|mL|L|NG|OK)$/i.test(t)) return false;
-    // Must contain at least one clear mathematical symbol/structure
-    if (/[√π±×÷＝=≦≧≠≡∽∠△⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]/.test(t)) return true;
-    // Fractions like 1/2, a/x, (x-1)/2
-    if (/[0-9a-zA-Z\)]\s*\/\s*[0-9a-zA-Z\(]/.test(t)) return true;
-    // Signed numbers or algebraic expressions like -3, 2x+1, (x+a)(x+b), a < b
+    if (/^(?:STEP\s*\d+|Q\d+(?:-Q?\d+)?|G\d+-U\d+|V\d+(?:\.\d+)?|OK\/NG|NG\/OK|ON\/OFF|A\/B|cm[²³]?|mm[²³]?|m[²³]?|km[²³]?|kg|g|mL|L|km\/h|m\/s|cm\/s|g\/cm³?|NG|OK)$/i.test(t)) return false;
+    // Skip simple parenthesized labels like (A), (B), (1), (cm), (OK), (GDP)
+    if (/^\([A-Za-z0-9]{1,6}\)$/.test(t)) return false;
+    // Skip pure hyphenated ranges/codes like 1-3, 10-20, 2020-2026
+    if (/^\d+\s*-\s*\d+$/.test(t)) return false;
+    // Skip standalone units with superscripts like 10cm², 5m³
+    if (/^\d+(?:\.\d+)?\s*(?:cm|mm|km|m)[²³]$/.test(t)) return false;
+    if (/^\d+(?:\.\d+)?\s*(?:km\/h|m\/s|cm\/s|m\/min|km\/min|g\/cm[³3]?)$/i.test(t)) return false;
+    // Genuine mathematical structures: roots, pi, +/-, inequalities, geometry, powers, equations
+    if (/[√π±≦≧≠≡∽∠△]/.test(t)) return true;
+    // Powers/subscripts on variables or digits (excluding pure units handled above)
+    if (/[a-zA-Z0-9\)][⁰¹²³⁴⁵⁶⁷⁸⁹]+/.test(t)) return true;
+    // Equations or multiplication/division expressions
+    if (/[×÷＝=]/.test(t) && /[0-9a-zA-Z]/.test(t)) return true;
+    // Fractions like 1/2, a/x, (x-1)/2 (excluding units like km/h, m/s)
+    if (/[0-9a-zA-Z\)]\s*\/\s*[0-9a-zA-Z\(]/.test(t) && !/(?:km|m|cm|mm|g|kg|L|mL)\/(?:h|s|min|cm[³3]?|m[³3]?)/i.test(t)) return true;
+    // Algebraic expressions with variables and operators like 2x+1, a-b, x<3
     if (/[a-zA-Z]\s*[＋+−\-＜<＞>]\s*[a-zA-Z0-9]/.test(t)) return true;
-    if (/[0-9]\s*[＋+−\-＜<＞>]\s*[0-9a-zA-Z]/.test(t)) return true;
-    if (/^[−\-][0-9a-zA-Z]/.test(t)) return true;
-    if (/\([a-zA-Z0-9+\-−,\s]+\)/.test(t) && /[a-zA-Z]/.test(t)) return true;
+    if (/[0-9]\s*[＋+−＜<＞>]\s*[0-9a-zA-Z]/.test(t)) return true;
+    if (/^[−\-][0-9a-zA-Z]/.test(t) && !/^-[0-9]+$/.test(t)) return true;
+    // Parenthesized algebraic expressions like (x+2)(x-3) or (a, b) with operators/commas
+    if (/\([a-zA-Z0-9+\-−,\s]+\)/.test(t) && /[+\-−,]/.test(t) && /[a-zA-Z]/.test(t)) return true;
     return false;
   }
 
@@ -160,13 +172,13 @@ window.DopaTex = window.DopasugakuTex = (function () {
 
   function processTextNodes(root) {
     if (!root) return;
-    const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE', 'SVG', 'VIDEO', 'AUDIO']);
+    const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'BUTTON', 'HEADER', 'NAV', 'FOOTER', 'CODE', 'PRE', 'SVG', 'VIDEO', 'AUDIO']);
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
         let p = node.parentNode;
         while (p && p !== document.body && p !== document.documentElement) {
-          if (p.namespaceURI === 'http://www.w3.org/2000/svg' || SKIP.has((p.tagName || '').toUpperCase()) || (p.getAttribute && p.getAttribute('data-no-tex') === '1') || (p.classList && (p.classList.contains('katex') || p.classList.contains('math-tex-inline') || p.classList.contains('math-tex-done') || p.classList.contains('mp4p-time') || p.classList.contains('mp4p-line-time') || p.classList.contains('mp4p-controls') || p.classList.contains('mp4p-seek-wrap') || p.classList.contains('mp4p-meta') || p.classList.contains('dopa-rank-row')))) {
+          if (p.namespaceURI === 'http://www.w3.org/2000/svg' || SKIP.has((p.tagName || '').toUpperCase()) || (p.getAttribute && p.getAttribute('data-no-tex') === '1') || (p.classList && (p.classList.contains('katex') || p.classList.contains('math-tex-inline') || p.classList.contains('math-tex-done') || p.classList.contains('mp4p-time') || p.classList.contains('mp4p-line-time') || p.classList.contains('mp4p-controls') || p.classList.contains('mp4p-seek-wrap') || p.classList.contains('mp4p-meta') || p.classList.contains('dopa-rank-row') || p.classList.contains('dopa-rank-modal') || p.classList.contains('hub-modal-backdrop') || p.classList.contains('unit-meta-count') || p.classList.contains('quiz-meta') || p.classList.contains('quiz-header') || p.classList.contains('step-tabs') || p.classList.contains('stat-chip') || p.classList.contains('q-badge') || p.id === 'terms-count' || p.id === 'drill-count' || p.id === 'unit-badge-label' || p.id === 'terms-pool-badge'))) {
             return NodeFilter.FILTER_REJECT;
           }
           p = p.parentNode;

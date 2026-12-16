@@ -2,7 +2,7 @@
 window.DopasugakuVideoPlayer = (function () {
   'use strict';
 
-  const SPEEDS = [0.75, 1.0, 1.25, 1.5, 2.0];
+  const SPEEDS = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
   let currentChapters = [];
   let speedIdx = 1;
   let videoEl = null;
@@ -70,6 +70,14 @@ window.DopasugakuVideoPlayer = (function () {
         cursor: pointer; touch-action: manipulation; transition: background 0.14s ease;
         user-select: none; -webkit-tap-highlight-color: transparent;
       }
+      
+      .mp4p-select {
+        appearance: auto; -webkit-appearance: menulist;
+        border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+        padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+        cursor: pointer; font-family: inherit;
+      }
+      .mp4p-select:hover { border-color: #2563eb; background: #eff6ff; }
       .mp4p-btn:hover, .mp4p-btn:active { background: rgba(255,255,255,0.24); }
       .mp4p-btn-primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
       .mp4p-btn-primary:hover, .mp4p-btn-primary:active { filter: brightness(1.12); }
@@ -170,7 +178,9 @@ window.DopasugakuVideoPlayer = (function () {
             <button type="button" class="mp4p-btn" id="mp4p-fwd-btn">+10秒 ↻</button>
           </div>
           <div class="mp4p-grp">
-            <button type="button" class="mp4p-btn" id="mp4p-speed-btn">${SPEEDS[speedIdx]}x</button>
+            <select id="mp4p-speed-select" class="mp4p-select" aria-label="再生速度">
+              ${SPEEDS.map((sp, i) => `<option value="${sp}" ${i === speedIdx ? 'selected' : ''}>${sp === 1.0 ? '1.0x（標準）' : sp + 'x'}</option>`).join('')}
+            </select>
             <button type="button" class="mp4p-btn active" id="mp4p-sub-btn" title="字幕表示のオン/オフ">字幕 ON</button>
             <button type="button" class="mp4p-btn" id="mp4p-pip-btn" title="ピクチャーインピクチャー">PiP</button>
             <button type="button" class="mp4p-btn" id="mp4p-fs-btn" title="全画面表示">⛶ 全画面</button>
@@ -202,7 +212,7 @@ window.DopasugakuVideoPlayer = (function () {
     const seekEl = container.querySelector('#mp4p-seek');
     const timeEl = container.querySelector('#mp4p-time');
     const playBtn = container.querySelector('#mp4p-play-btn');
-    const speedBtn = container.querySelector('#mp4p-speed-btn');
+    const speedSelect = container.querySelector('#mp4p-speed-select');
     const pipBtn = container.querySelector('#mp4p-pip-btn');
     if (pipBtn && !document.pictureInPictureEnabled) pipBtn.style.display = 'none';
     const subBtn = container.querySelector('#mp4p-sub-btn');
@@ -303,6 +313,7 @@ window.DopasugakuVideoPlayer = (function () {
     }
 
     if (videoEl) {
+      videoEl.defaultPlaybackRate = SPEEDS[speedIdx];
       videoEl.playbackRate = SPEEDS[speedIdx];
       videoEl.addEventListener('loadedmetadata', () => { flushPendingSeek(); updateTimeUI(); });
       videoEl.addEventListener('canplay', flushPendingSeek);
@@ -326,6 +337,34 @@ window.DopasugakuVideoPlayer = (function () {
       videoEl.addEventListener('pause', () => { if (playBtn) playBtn.textContent = '▶ 再生'; stopSubTimer(); updateTimeUI(); });
       videoEl.addEventListener('ended', () => { if (playBtn) playBtn.textContent = '↻ もう一度再生'; stopSubTimer(); updateTimeUI(); });
       updateTimeUI();
+    }
+
+    
+    if (speedSelect) {
+      speedSelect.addEventListener('click', (e) => e.stopPropagation());
+      speedSelect.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const nextRate = Number(speedSelect.value) || 1.0;
+        const idx = SPEEDS.indexOf(nextRate);
+        if (idx >= 0) speedIdx = idx;
+        if (!videoEl) return;
+        const savedTime = videoEl.currentTime || 0;
+        const wasPlaying = !videoEl.paused && !videoEl.ended;
+        videoEl.defaultPlaybackRate = nextRate;
+        videoEl.playbackRate = nextRate;
+        const guardRewind = () => {
+          if (!videoEl) return;
+          if (videoEl.currentTime < savedTime - 0.15) {
+            try { videoEl.currentTime = savedTime; } catch (err) {}
+          }
+          if (wasPlaying && videoEl.paused && !videoEl.ended) {
+            const p = videoEl.play();
+            if (p && p.catch) p.catch(() => {});
+          }
+        };
+        requestAnimationFrame(guardRewind);
+        setTimeout(guardRewind, 80);
+      });
     }
 
     if (seekEl) {
@@ -380,12 +419,7 @@ window.DopasugakuVideoPlayer = (function () {
         seekTo(base + 10, false);
         return;
       }
-      if (btn.id === 'mp4p-speed-btn') {
-        speedIdx = (speedIdx + 1) % SPEEDS.length;
-        if (videoEl) videoEl.playbackRate = SPEEDS[speedIdx];
-        if (speedBtn) speedBtn.textContent = SPEEDS[speedIdx] + 'x';
-        return;
-      }
+
       if (btn.id === 'mp4p-pip-btn') {
         if (!videoEl) return;
         try {

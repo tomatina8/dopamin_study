@@ -550,13 +550,14 @@
       </a>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
         <div class="quick-pills" role="tablist" aria-label="教科フィルター">
-          <button type="button" class="filter-pill active" data-filter="all">すべて (5)</button>
+          <button type="button" class="filter-pill active" data-filter="all">すべて (6)</button>
           <button type="button" class="filter-pill" data-filter="eng">英語 (2)</button>
           <button type="button" class="filter-pill" data-filter="math">数学</button>
           <button type="button" class="filter-pill" data-filter="sci">理科</button>
           <button type="button" class="filter-pill" data-filter="soc">社会</button>
+          <button type="button" class="filter-pill" data-filter="kokugo">国語</button>
         </div>
-        <button type="button" id="hub-open-teacher-btn" class="teacher-subtle-btn" title="教師用モニター" aria-label="教師用モニター">🔒 教師</button>
+        <button type="button" id="hub-open-teacher-btn" class="teacher-subtle-btn" title="教師用モニター">🔒 教師</button>
       </div>
     </div>
   </header>
@@ -566,22 +567,22 @@
       <span class="hero-eyebrow">高校入試 5教科ワンストップ学習</span>
       <h1>中学5教科を、毎日楽しく一気に攻略。</h1>
       <p>
-        英単語・英文法・数学・理科・社会の全5アプリをワンタップで切り替え。<br>
+        英単語・英文法・数学・理科・社会・国語の全6アプリをワンタップで切り替え。<br>
         「今日の5問／10問」・アニメーション図解・対話型解説動画・ワンタップ用語辞典で、スキマ時間から本格入試対策まで完結します。
       </p>
       <div class="hub-install-bar">
         <button type="button" id="hub-install-btn" class="hub-install-btn">📲 ドパ勉アプリをインストール</button>
         <a href="#install-guide" class="hub-guide-link">📖 機種別アプリ化ガイドを見る ↓</a>
-        <span id="hub-launch-note" class="hub-launch-note">✨ オールインワン統合版：この1アプリをホーム画面に追加するだけで、全5教科がアプリ内でシームレスに完結します！</span>
+        <span id="hub-launch-note" class="hub-launch-note">✨ オールインワン統合版：この1アプリをホーム画面に追加するだけで、全5教科（6アプリ）がアプリ内でシームレスに完結します！</span>
       </div>
       <div class="hero-stats">
         <span>📱 スマホ・タブレット・PC完全対応</span>
-        <span>🎬 解説動画 100本収録</span>
-        <span>🏆 オンラインランキング対応</span>
+        <span>🎬 解説動画 118本収録</span>
+        <span>📴 オフライン完全対応</span>
       </div>
     
       <div class="hub-action-bar">
-        <button type="button" id="hub-open-ranking-btn" class="hub-action-btn primary">🏆 総合・教科別ランキング</button>
+        <button type="button" id="hub-open-ranking-btn" class="hub-action-btn primary">🏆 総合ランキング</button>
         <a href="./mock-exam.html" class="hub-action-btn mock">📝 5教科ミニ模試</a>
         <a href="./battle.html" class="hub-action-btn battle">⚔️ 60秒アタック &amp; ボス戦</a>
         <button type="button" id="hub-open-bookmarks-btn" class="hub-action-btn">⭐ マイ苦手帳</button>
@@ -591,7 +592,7 @@
 
     <div class="section-head">
       <h2>📚 アプリを選んで学習スタート</h2>
-      <span id="visible-count">全5アプリを表示中</span>
+      <span id="visible-count">全6アプリを表示中</span>
     </div>
 
     <section id="hub-motivation-dashboard" class="mot-dashboard" aria-label="今日のドパ勉モチベーションダッシュボード"></section>
@@ -716,6 +717,29 @@
           <span class="app-url">/dopashakai/</span>
         </div>
       </a>
+      <!-- 6. ドパコク -->
+      <a class="app-card" data-cat="kokugo" href="./dopakoku/" style="--accent:#e11d48; --accent-soft:#fda4af; --accent-bg:#ffe4e6;">
+        <div class="app-card-top">
+          <div class="app-title-wrap">
+            <div class="app-icon">🖋️</div>
+            <div>
+              <h3 class="app-name">ドパコク</h3>
+              <div class="app-en">DOPAKOKU</div>
+            </div>
+          </div>
+          <span class="subject-badge">中学国語</span>
+        </div>
+        <p class="app-desc">文法・現代文・古文漢文の18単元レッスン（解説動画18本＋演習144問）と、漢検3級合格レベルの漢字・四字熟語・ことわざ慣用句・故事成語のミニクイズ500問＆国語辞典つき。</p>
+        <div class="app-tags">
+          <span class="app-tag">18本解説動画</span>
+          <span class="app-tag">漢検3級ミニクイズ500問</span>
+          <span class="app-tag">文法・現代文・古文</span>
+        </div>
+        <div class="app-cta">
+          <span>アプリを開く →</span>
+          <span class="app-url">/dopakoku/</span>
+        </div>
+      </a>
     </section>
 
     <section class="routine-card">
@@ -727,7 +751,7 @@
         </div>
         <div class="routine-step">
           <strong>STEP 2：苦手単元を5問だけ（6分）</strong>
-          <p>ドパブン・ドパスウ・ドパリカ・ドパシャカイの「今日の5問」で弱点をピンポイント補強。</p>
+          <p>ドパブン・ドパスウ・ドパリカ・ドパシャカイ・ドパコクの「今日の5問」で弱点をピンポイント補強。</p>
         </div>
         <div class="routine-step">
           <strong>STEP 3：図解＆動画でスッキリ理解（6分）</strong>
@@ -877,14 +901,8 @@
       </div>
     </section>
 
-    <footer style="margin-top: 32px; padding: 24px 16px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.88rem; color: #475569;">
-      <nav aria-label="サイト案内リンク" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 20px; margin-bottom: 12px; font-weight: 700;">
-        <a href="/study/" style="color: #2563eb; text-decoration: none;">全96単元の要点解説</a>
-        <a href="/guide/" style="color: #2563eb; text-decoration: none;">保護者・中学生向け教材ガイド</a>
-        <a href="/legal/privacy/" style="color: #475569; text-decoration: none;">プライバシーポリシー・お問い合わせ</a>
-        <a href="/legal/disclaimer/" style="color: #475569; text-decoration: none;">免責事項・広告表記</a>
-      </nav>
-      <div>DOPABEN SERIES HUB — 中学5教科 高校入試完全攻略ポータル</div>
+    <footer>
+      DOPABEN SERIES HUB — 中学5教科 高校入試完全攻略ポータル
     </footer>
   </main>
 
@@ -906,7 +924,7 @@
             c.style.display = show ? 'flex' : 'none';
             if (show) visible++;
           });
-          if (countEl) countEl.textContent = f === 'all' ? '全5アプリを表示中' : `${visible}アプリを表示中`;
+          if (countEl) countEl.textContent = f === 'all' ? '全6アプリを表示中' : `${visible}アプリを表示中`;
         });
       });
 
@@ -992,11 +1010,19 @@
       selectDeviceTab(detectedDevice);
 
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        let swReloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (swReloading) return;
+          swReloading = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
+          try { reg.update(); } catch (_) {}
+        }).catch(() => {});
       }
     })();
   </script>
-  <script src="./js/motivation.js?v=v33"></script>
-  <script src="./js/hub-extras.js?v=v33"></script>
+  <script src="./js/motivation.js?v=v38"></script>
+  <script src="./js/hub-extras.js?v=v38"></script>
 </body>
 </html>

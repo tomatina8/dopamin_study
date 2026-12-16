@@ -64,7 +64,7 @@ const jsonLd = {
       <section class="card">
         <h2 style="margin-top:0; font-size:1.15rem;">テストで押さえる重要ポイント</h2>
         <ul style="margin:0; padding-left:20px;">
-          {unit.points.map((pt) => <li style="margin-bottom:6px;">{pt}</li>)}
+          {unit.points.map((pt) => unit.isHtml ? <li style="margin-bottom:6px;" set:html={pt} /> : <li style="margin-bottom:6px;">{pt}</li>)}
         </ul>
       </section>
     )}
@@ -75,7 +75,7 @@ const jsonLd = {
         {unit.sections.map((sec) => (
           <div style="margin-bottom:14px;">
             <h3 style="margin:0 0 4px; font-size:1.02rem;">{sec.title}</h3>
-            <p style="margin:0; color:#334155;">{sec.body}</p>
+            {unit.isHtml ? <div class="kokugo-body" style="color:#334155;" set:html={sec.body} /> : <p style="margin:0; color:#334155;">{sec.body}</p>}
           </div>
         ))}
       </section>
@@ -123,6 +123,16 @@ const jsonLd = {
         {unit.pitfall.note && (
           <p style="margin:10px 0 0; font-size:0.9rem; color:#475569;">補足：{unit.pitfall.note}</p>
         )}
+      </section>
+    )}
+
+
+    {unit.mistakes && unit.mistakes.length > 0 && (
+      <section class="card">
+        <h2 style="margin-top:0; font-size:1.15rem;">よくあるミス・入試のツボ</h2>
+        <ul style="margin:0; padding-left:20px; color:#334155;">
+          {unit.mistakes.map((m) => <li style="margin-bottom:6px;">{m}</li>)}
+        </ul>
       </section>
     )}
 

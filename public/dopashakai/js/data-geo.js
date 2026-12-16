@@ -26,10 +26,8 @@ window.DopashakaiGeo = [
               "text": "時差（時間）",
               "role": "result"
             },
-            {
-              "text": "東ほど進む／西ほど遅れる",
-              "role": "next"
-            }
+            {"text": "→", "role": "arrow"},
+            {"text": "東ほど進む／西ほど遅れる", "role": "next"}
           ]
         },
         {
@@ -89,10 +87,8 @@ window.DopashakaiGeo = [
               "text": "主権が及ぶ",
               "role": "event"
             },
-            {
-              "text": "／ 外側200海里＝排他的経済水域",
-              "role": "next"
-            }
+            {"text": "／", "role": "arrow"},
+            {"text": "外側200海里＝排他的経済水域", "role": "next"}
           ]
         }
       ],
@@ -3510,10 +3506,8 @@ window.DopashakaiGeo = [
               "text": "東：酪農・コーン・綿花",
               "role": "event"
             },
-            {
-              "text": "／ 西：小麦・放牧・センターピボット",
-              "role": "result"
-            }
+            {"text": "／", "role": "arrow"},
+            {"text": "西：小麦・放牧・センターピボット", "role": "result"}
           ]
         },
         {

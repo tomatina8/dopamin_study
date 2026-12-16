@@ -1293,7 +1293,7 @@
     renderRanking(false);
   }
 
-  function syncRankingAuto() {
+  function syncRankingAuto() { return;
     const r = ensureRankingProfile();
     if (r.joined) {
       submitOnlineRanking(false);
@@ -1586,6 +1586,17 @@
     }
   }
 
+  function stripPromptHint(text) {
+    if (!text) return '';
+    return String(text)
+      .replace(/【[A-C]-[A-C]-[A-C]型】/g, '')
+      .replace(/[（(][A-C]-[A-C]-[A-C]型[）)]/g, '')
+      .replace(/[（(][^）)]*[A-Za-z][^）)]*[）)]/g, '')
+      .replace(/[（(](?:[123１２３]人称[^）)]*|複数再帰代名詞|再帰代名詞|所有代名詞|所有格|目的格|主格|複数形)[）)]/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
   function renderQuestion() {
     const item = state.queue[state.index];
     if (!item) return finishQuiz();
@@ -1627,7 +1638,7 @@
     const speakBtn = document.getElementById('q-speak-btn');
     const posHint = document.getElementById('q-pos-hint');
 
-    document.getElementById('q-source').textContent = (isWeakWord(item.id) ? '【苦手優先】' : '') + item.source;
+    document.getElementById('q-source').textContent = (isWeakWord(item.id) ? '【苦手優先】' : '') + stripPromptHint(item.source);
 
     if (state.studyMode === 'spelling') {
       choicesGrid.style.display = 'none';
@@ -1641,11 +1652,11 @@
       if (item.mode === 'fill') {
         promptEl.classList.add('sentence');
         promptEl.innerHTML = escapeHtml(item.questionText).replace('___', '<span class="q-blank">？</span>');
-        subEl.textContent = item.stage === 's_irreg' ? item.questionHint : `${item.questionHint}（${item.meaning}）`;
+        subEl.textContent = stripPromptHint(item.questionHint);
         speakBtn.style.display = 'none';
       } else {
         promptEl.classList.remove('sentence');
-        promptEl.textContent = item.meaning;
+        promptEl.textContent = stripPromptHint(item.meaning) || item.meaning;
         renderReadingSpoiler(subEl, '読みのヒント', item.kana);
         speakBtn.style.display = 'inline-flex';
       }
@@ -1670,7 +1681,7 @@
       if (item.mode === 'fill') {
         promptEl.classList.add('sentence');
         promptEl.innerHTML = escapeHtml(item.questionText).replace('___', '<span class="q-blank">？</span>');
-        subEl.textContent = item.questionHint;
+        subEl.textContent = stripPromptHint(item.questionHint);
         speakBtn.style.display = 'none';
       } else {
         promptEl.classList.remove('sentence');
@@ -2501,7 +2512,7 @@
     try {
       if ((location.protocol === 'http:' || location.protocol === 'https:') &&
         !/^(about|blob|data|file):/.test(location.href)) {
-        return '/api/dopatan/presence';
+        return '';
       }
     } catch (e) {}
     return '';
@@ -2643,7 +2654,7 @@
       if (teacherUnlocked && document.getElementById('teacher-modal').classList.contains('open')) {
         refreshTeacherDashboard();
       }
-    }, 10000);
+    }, 60000);
   }
 
   function stopTeacherAutoRefresh() {
@@ -2672,7 +2683,7 @@
     } catch (e) {}
 
     sendPresenceHeartbeat();
-    setInterval(sendPresenceHeartbeat, 20000);
+    setInterval(() => { if (!document.hidden) sendPresenceHeartbeat(); }, 180000);
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) sendPresenceHeartbeat();
@@ -3140,7 +3151,7 @@
     });
 
     // 教師用モード
-    document.getElementById('open-teacher-btn').addEventListener('click', openTeacherModal);
+    const _tBtn = document.getElementById('open-teacher-btn'); if (_tBtn) _tBtn.addEventListener('click', openTeacherModal);
     document.getElementById('close-teacher-modal').addEventListener('click', closeTeacherModal);
     document.getElementById('cancel-teacher-modal').addEventListener('click', closeTeacherModal);
     document.getElementById('teacher-modal').addEventListener('click', (e) => {

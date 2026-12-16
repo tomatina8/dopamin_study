@@ -4543,10 +4543,8 @@ window.DopashakaiCiv = [
               "text": "高所得者ほど高税率→格差縮小",
               "role": "result"
             },
-            {
-              "text": "／ 消費税（間接税）：逆進性→軽減税率",
-              "role": "next"
-            }
+            {"text": "／", "role": "arrow"},
+            {"text": "消費税（間接税）：逆進性→軽減税率", "role": "next"}
           ]
         },
         {
@@ -5690,10 +5688,8 @@ window.DopashakaiCiv = [
               "text": "輸入に有利（食料・原油安）",
               "role": "event"
             },
-            {
-              "text": "／ 輸出に不利",
-              "role": "result"
-            }
+            {"text": "／", "role": "arrow"},
+            {"text": "輸出に不利", "role": "result"}
           ]
         },
         {
@@ -5711,10 +5707,8 @@ window.DopashakaiCiv = [
               "text": "輸出に有利（売上増）",
               "role": "event"
             },
-            {
-              "text": "／ 輸入に不利（物価高）",
-              "role": "result"
-            }
+            {"text": "／", "role": "arrow"},
+            {"text": "輸入に不利（物価高）", "role": "result"}
           ]
         },
         {

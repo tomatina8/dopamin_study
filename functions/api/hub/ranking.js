@@ -1,36 +1,17 @@
 /**
- * ドパ勉ハブ - 総合オンラインランキング Cloudflare Pages Function (V1.7)
- * エンドポイント:
- *   GET  /api/hub/ranking?clientId=<id>&group=<CODE>
- *   POST /api/hub/ranking  body: { clientId, streak, score, subjectsDone, groupCode?, breakdown?, action?: 'leave' }
- *
- * DOPABEN_KV の `hub:ranking:` スコープに全5教科合算の総合記録および各教科別進捗内訳を保存します。
+ * ドパ勉ハブ - 総合ランキング API (V1.13 超軽量・単一KVキー版)
+ * 単一KVキー (hub:ranking:rank:board_v1) のみを使用。
+ * Edgeキャッシュ(60s) + メモリキャッシュ(15s) + 未変更時KV書込スキップ + クォータ超過フォールバック。
  */
 
-function createScopedKv(rawKv, prefix) {
-  if (!rawKv) return null;
-  const p = `${prefix}:`;
-  return {
-    get: (k, opt) => rawKv.get(p + k, opt),
-    put: (k, v, opt) => rawKv.put(p + k, v, opt),
-    delete: (k) => rawKv.delete(p + k),
-    list: async (opts = {}) => {
-      const res = await rawKv.list({ ...opts, prefix: p + (opts.prefix || '') });
-      return {
-        ...res,
-        keys: (res.keys || []).map((item) => ({
-          ...item,
-          name: item.name.startsWith(p) ? item.name.slice(p.length) : item.name
-        }))
-      };
-    }
-  };
-}
-
-const PREFIX = 'rank:hub:';
+const BOARD_KEY = 'hub:ranking:rank:board_v1';
+const CACHE_KEY_URL = 'https://dopaben-hub-ranking-v2.internal/v1/board';
 const MAX_TOP = 50;
-const SUBJECT_SLUGS = ['dopatan', 'dopabun', 'dopasuu', 'doparika', 'dopashakai'];
-const memoryStore = new Map();
+const MAX_STORED = 300;
+const MEM_TTL_MS = 15000;
+
+let memoryBoard = null;
+let memoryBoardTs = 0;
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -47,41 +28,10 @@ function sanitizeClientId(raw) {
   return s.length >= 6 ? s : '';
 }
 
-function sanitizeGroupCode(raw) {
-  return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 12);
-}
-
 function clampInt(val, min, max) {
   const n = Math.floor(Number(val));
   if (!Number.isFinite(n)) return min;
   return Math.max(min, Math.min(max, n));
-}
-
-function sanitizeBreakdown(raw) {
-  if (!raw || typeof raw !== 'object') return null;
-  const out = {};
-  SUBJECT_SLUGS.forEach((slug) => {
-    const s = raw[slug];
-    if (s && typeof s === 'object') {
-      out[slug] = {
-        score: clampInt(s.score, 0, 10000000),
-        streak: clampInt(s.streak, 0, 3650),
-        cleared: clampInt(s.cleared, 0, 100),
-        total: clampInt(s.total, 0, 100)
-      };
-    }
-  });
-  out.todaySolved = clampInt(raw.todaySolved, 0, 5000);
-  out.weeklySolved = clampInt(raw.weeklySolved, 0, 50000);
-  out.weeklyAcc = clampInt(raw.weeklyAcc, 0, 100);
-  if (raw.mockLatest && typeof raw.mockLatest === 'object') {
-    out.mockLatest = {
-      score100: clampInt(raw.mockLatest.score100, 0, 100),
-      rank: String(raw.mockLatest.rank || '').slice(0, 4),
-      date: String(raw.mockLatest.date || '').slice(0, 10)
-    };
-  }
-  return out;
 }
 
 function anonTag(clientId) {
@@ -94,78 +44,115 @@ function anonTag(clientId) {
   return 'プレイヤー #' + String((h >>> 0) % 10000).padStart(4, '0');
 }
 
-async function listAllRecords(kv) {
-  const records = [];
-  if (kv) {
-    let cursor = undefined;
-    let pages = 0;
-    do {
-      const res = await kv.list({ prefix: PREFIX, limit: 1000, cursor });
-      const keys = (res && res.keys) ? res.keys : [];
-      const fetched = await Promise.all(
-        keys.map(async (k) => {
-          try {
-            const raw = await kv.get(k.name);
-            if (!raw) return null;
-            const obj = JSON.parse(raw);
-            return {
-              clientId: String(obj.clientId || k.name.slice(PREFIX.length)),
-              streak: clampInt(obj.streak, 0, 3650),
-              score: clampInt(obj.score, 0, 50000000),
-              subjectsDone: clampInt(obj.subjectsDone, 0, 5),
-              groupCode: sanitizeGroupCode(obj.groupCode),
-              breakdown: obj.breakdown || null,
-              updatedAt: Number(obj.updatedAt) || 0
-            };
-          } catch (e) {
-            return null;
-          }
-        })
-      );
-      fetched.forEach((r) => { if (r) records.push(r); });
-      cursor = res && !res.list_complete ? res.cursor : undefined;
-      pages++;
-    } while (cursor && pages < 5);
-  } else {
-    memoryStore.forEach((v) => records.push(v));
-  }
-  return records;
+function pruneBoard(boardObj) {
+  const entries = Object.entries(boardObj || {}).filter(([, v]) => v && typeof v === 'object');
+  if (entries.length <= MAX_STORED) return Object.fromEntries(entries);
+  entries.sort((a, b) =>
+    (Number(b[1].score || 0) - Number(a[1].score || 0)) ||
+    (Number(b[1].lastLoginAt || b[1].updatedAt || 0) - Number(a[1].lastLoginAt || a[1].updatedAt || 0))
+  );
+  return Object.fromEntries(entries.slice(0, MAX_STORED));
 }
 
-function buildLeaderboard(records, myClientId, groupFilter) {
-  const gf = sanitizeGroupCode(groupFilter);
-  const filtered = gf ? records.filter((r) => sanitizeGroupCode(r.groupCode) === gf) : records;
-  records = filtered;
-  const byStreak = [...records].sort((a, b) => (b.streak - a.streak) || (b.score - a.score) || (b.updatedAt - a.updatedAt));
-  const byScore = [...records].sort((a, b) => (b.score - a.score) || (b.streak - a.streak) || (b.updatedAt - a.updatedAt));
+async function readEdgeCache() {
+  try {
+    if (typeof caches !== 'undefined' && caches.default) {
+      const cached = await caches.default.match(new Request(CACHE_KEY_URL));
+      if (cached) {
+        const data = await cached.json();
+        if (data && typeof data === 'object') return data;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
 
-  let myStreakRank = null;
-  let myScoreRank = null;
+async function writeEdgeCache(boardObj) {
+  try {
+    if (typeof caches !== 'undefined' && caches.default) {
+      const resp = new Response(JSON.stringify(boardObj), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' }
+      });
+      await caches.default.put(new Request(CACHE_KEY_URL), resp);
+    }
+  } catch (e) {}
+}
+
+async function loadBoard(kv, forceKv = false) {
+  const now = Date.now();
+  if (!forceKv && memoryBoard && (now - memoryBoardTs) < MEM_TTL_MS) {
+    return memoryBoard;
+  }
+  if (!forceKv) {
+    const edge = await readEdgeCache();
+    if (edge) {
+      memoryBoard = edge;
+      memoryBoardTs = now;
+      return edge;
+    }
+  }
+  if (kv) {
+    try {
+      const raw = await kv.get(BOARD_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          memoryBoard = parsed;
+          memoryBoardTs = now;
+          await writeEdgeCache(parsed);
+          return parsed;
+        }
+      }
+      memoryBoard = {};
+      memoryBoardTs = now;
+      return {};
+    } catch (e) {
+      if (memoryBoard) return memoryBoard;
+      const edge = await readEdgeCache();
+      if (edge) return edge;
+    }
+  }
+  return memoryBoard || {};
+}
+
+function boardToRecords(boardObj) {
+  return Object.entries(boardObj || {}).map(([cid, obj]) => ({
+    clientId: String((obj && obj.clientId) || cid),
+    anonTag: (obj && obj.anonTag) || anonTag(cid),
+    streak: clampInt(obj && obj.streak, 0, 3650),
+    score: clampInt(obj && obj.score, 0, 50000000),
+    lastLoginAt: Number((obj && (obj.lastLoginAt || obj.updatedAt)) || 0)
+  }));
+}
+
+function buildLeaderboard(records, myClientId) {
+  const byStreak = [...records].sort((a, b) => (b.streak - a.streak) || (b.score - a.score) || (b.lastLoginAt - a.lastLoginAt));
+  const byScore = [...records].sort((a, b) => (b.score - a.score) || (b.streak - a.streak) || (b.lastLoginAt - a.lastLoginAt));
+
+  let streakRank = null;
+  let scoreRank = null;
   if (myClientId) {
     const si = byStreak.findIndex((r) => r.clientId === myClientId);
     const qi = byScore.findIndex((r) => r.clientId === myClientId);
-    if (si >= 0) myStreakRank = si + 1;
-    if (qi >= 0) myScoreRank = qi + 1;
+    if (si >= 0) streakRank = si + 1;
+    if (qi >= 0) scoreRank = qi + 1;
   }
 
   return {
-    ok: true,
     totalPlayers: records.length,
-    myRank: { streakRank: myStreakRank, scoreRank: myScoreRank },
+    myRank: { streakRank, scoreRank },
     streakTop: byStreak.slice(0, MAX_TOP).map((r, i) => ({
       rank: i + 1,
+      anonTag: r.anonTag,
       streak: r.streak,
       score: r.score,
-      subjectsDone: r.subjectsDone || 0,
-      anonTag: anonTag(r.clientId),
       isMe: Boolean(myClientId && r.clientId === myClientId)
     })),
     scoreTop: byScore.slice(0, MAX_TOP).map((r, i) => ({
       rank: i + 1,
+      anonTag: r.anonTag,
       streak: r.streak,
       score: r.score,
-      subjectsDone: r.subjectsDone || 0,
-      anonTag: anonTag(r.clientId),
       isMe: Boolean(myClientId && r.clientId === myClientId)
     }))
   };
@@ -175,10 +162,15 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const clientId = sanitizeClientId(url.searchParams.get('clientId'));
-  const groupFilter = sanitizeGroupCode(url.searchParams.get('group'));
-  const kv = createScopedKv(env && env.DOPABEN_KV, 'hub:ranking');
-  const records = await listAllRecords(kv);
-  return jsonResponse(buildLeaderboard(records, clientId, groupFilter));
+  const kv = env && env.DOPABEN_KV ? env.DOPABEN_KV : null;
+  const boardObj = await loadBoard(kv, false);
+  const board = buildLeaderboard(boardToRecords(boardObj), clientId);
+  return jsonResponse({
+    ok: true,
+    mode: kv ? 'kv' : 'memory',
+    updatedAt: new Date().toISOString(),
+    ...board
+  });
 }
 
 export async function onRequestPost(context) {
@@ -196,36 +188,61 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'invalid_client_id' }, 400);
   }
 
-  const kv = createScopedKv(env && env.DOPABEN_KV, 'hub:ranking');
-  if (body.action === 'leave') {
-    if (kv) await kv.delete(PREFIX + clientId);
-    else memoryStore.delete(clientId);
-    const records = await listAllRecords(kv);
-    return jsonResponse({ ...buildLeaderboard(records, clientId), left: true });
-  }
+  const action = String(body.action || 'upsert');
+  const kv = env && env.DOPABEN_KV ? env.DOPABEN_KV : null;
+  const boardObj = { ...(await loadBoard(kv, true)) };
+  const now = Date.now();
+  let dirty = false;
 
-  const streak = clampInt(body.streak, 0, 3650);
-  const score = clampInt(body.score, 0, 50000000);
-  const subjectsDone = clampInt(body.subjectsDone, 0, 5);
-  const groupCode = sanitizeGroupCode(body.groupCode);
-  const breakdown = sanitizeBreakdown(body.breakdown);
-
-  const rec = {
-    clientId,
-    streak,
-    score,
-    subjectsDone,
-    groupCode,
-    breakdown,
-    updatedAt: Date.now()
-  };
-
-  if (kv) {
-    await kv.put(PREFIX + clientId, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 120 });
+  if (action === 'leave' || action === 'delete') {
+    if (boardObj[clientId]) {
+      delete boardObj[clientId];
+      dirty = true;
+    }
   } else {
-    memoryStore.set(clientId, rec);
+    const streak = clampInt(body.streak, 0, 3650);
+    const score = clampInt(body.score, 0, 50000000);
+    const prev = boardObj[clientId];
+    const prevLogin = prev ? Number(prev.lastLoginAt || prev.updatedAt || 0) : 0;
+    const sameScore = prev && Number(prev.score || 0) === score && Number(prev.streak || 0) === streak;
+    const recentLogin = prevLogin > 0 && (now - prevLogin) < (12 * 60 * 60 * 1000);
+
+    // スコアも継続日数も変わらず、かつ12時間以内に最終ログイン記録済みならKV書込をスキップ
+    if (!(sameScore && recentLogin)) {
+      boardObj[clientId] = {
+        clientId,
+        anonTag: anonTag(clientId),
+        streak,
+        score,
+        lastLoginAt: now,
+        updatedAt: now
+      };
+      dirty = true;
+    }
   }
 
-  const records = await listAllRecords(kv);
-  return jsonResponse(buildLeaderboard(records, clientId, body.groupOnly ? groupCode : ''));
+  let kvQuotaLimited = false;
+  if (dirty) {
+    const pruned = pruneBoard(boardObj);
+    memoryBoard = pruned;
+    memoryBoardTs = now;
+    await writeEdgeCache(pruned);
+    if (kv) {
+      try {
+        await kv.put(BOARD_KEY, JSON.stringify(pruned));
+      } catch (e) {
+        kvQuotaLimited = true;
+      }
+    }
+  }
+
+  const board = buildLeaderboard(boardToRecords(memoryBoard || boardObj), action === 'leave' ? '' : clientId);
+  return jsonResponse({
+    ok: true,
+    mode: kv ? 'kv' : 'memory',
+    kvQuotaLimited,
+    skippedWrite: !dirty,
+    updatedAt: new Date().toISOString(),
+    ...board
+  });
 }

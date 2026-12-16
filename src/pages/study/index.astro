@@ -9,15 +9,15 @@ const subjectEntries = Object.values(SUBJECT_META).map((meta) => ({
 const totalCount = subjectEntries.reduce((sum, item) => sum + item.units.length, 0);
 ---
 <BaseLayout
-  title="中学4教科 全96単元の要点解説一覧"
-  description="中学理科・数学・社会・英文法の全96単元を無料で学べる要点解説一覧。各単元ページから広告なしの演習アプリへ直接移動できます。"
+  title="中学5教科 全114単元の要点解説一覧"
+  description="中学理科・数学・社会・英文法・国語の全114単元を無料で学べる要点解説一覧。各単元ページから広告なしの演習アプリへ直接移動できます。"
   canonicalPath="/study/"
 >
   <nav class="breadcrumb" aria-label="パンくずリスト">
     <a href="/">ホーム</a> <span>/</span> <span>単元別解説一覧</span>
   </nav>
 
-  <h1>中学4教科 単元別要点解説（全{totalCount}単元）</h1>
+  <h1>中学5教科 単元別要点解説（全{totalCount}単元）</h1>
   <p style="color: #475569;">
     高校入試・定期テスト対策向けに、ドパ勉の学習データから自動生成した単元別の要点まとめです。
     調べたい単元を選んで復習し、そのまま広告なしの演習アプリで定着チェックができます。

@@ -941,7 +941,7 @@
           <article class="lesson-sec-card">
             <div class="lesson-sec-head">
               <span class="lesson-sec-num">${idx + 1}</span>
-              <h4 class="lesson-sec-title">${esc(s.title)}</h4>
+              <h4 class="lesson-sec-title">${esc(String(s.title || "").replace(/^[①②③④⑤⑥⑦⑧⑨⑩]\s*/, ""))}</h4>
             </div>
             <p class="lesson-sec-body">${annotateTerms(s.body)}</p>
             ${Array.isArray(s.keywords) && s.keywords.length ? `

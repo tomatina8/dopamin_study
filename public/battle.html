@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>⚔️ ドパ勉バトルアリーナ — 60秒スピードアタック &amp; 5教科ボス戦</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+      --ng: #dc2626;
+      --gold: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .mode-tab {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .sec-title { margin: 0 0 6px; font-size: 1.12rem; font-weight: 900; }
+    .sec-sub { margin: 0 0 16px; font-size: 0.84rem; color: var(--muted); line-height: 1.6; }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .select-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .select-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1);
+    }
+    .sc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .sc-icon { font-size: 1.6rem; }
+    .sc-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .sc-badge.won { background: #dcfce7; color: #166534; }
+    .sc-name { font-size: 0.96rem; font-weight: 900; color: var(--ink); }
+    .sc-meta { font-size: 0.76rem; color: var(--subtle); font-weight: 700; }
+
+    /* Arena Play Screen */
+    .arena-view { display: none; }
+    .arena-view.active { display: block; }
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .hud-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .hud-pill.timer { background: #eff6ff; color: var(--accent); font-size: 0.96rem; }
+    .hud-pill.timer.urgent { background: #fef2f2; color: var(--ng); }
+    .hud-pill.combo { background: #fffbeb; color: var(--gold); }
+
+    .boss-stage {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .boss-stage.shake { animation: shake 0.28s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .boss-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .boss-avatar { font-size: 2.8rem; line-height: 1; }
+    .boss-info { flex: 1; }
+    .boss-name { font-size: 1rem; font-weight: 900; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .hp-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .hp-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .hp-fill.boss { background: linear-gradient(90deg, #f97316, #ef4444); }
+    .hp-fill.player { background: linear-gradient(90deg, #10b981, #34d399); }
+    .hp-lbl { font-size: 0.74rem; color: #cbd5e1; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .dmg-float {
+      position: absolute;
+      right: 20px;
+      top: 14px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #fde047;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.3s;
+    }
+    .dmg-float.show { opacity: 1; transform: translateY(-6px); }
+
+    .time-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .time-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.15s linear;
+    }
+    .q-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .q-prompt {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.65;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .choices-grid { grid-template-columns: 1fr; }
+    }
+    .choice-btn {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+      line-height: 1.45;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .choice-btn.ok { background: #ecfdf5; border-color: var(--ok); color: #065f46; }
+    .choice-btn.ng { background: #fef2f2; border-color: var(--ng); color: #991b1b; }
+    .feedback-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: none;
+      line-height: 1.55;
+    }
+    .feedback-bar.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .feedback-bar.ng { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .result-box { text-align: center; padding: 12px 6px; }
+    .res-emoji { font-size: 3rem; margin-bottom: 6px; }
+    .res-title { margin: 0 0 6px; font-size: 1.35rem; font-weight: 900; }
+    .res-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .res-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+    }
+    .res-stat-lbl { font-size: 0.72rem; color: var(--subtle); font-weight: 700; }
+    .res-stat-val { font-size: 1.25rem; font-weight: 900; color: var(--ink); margin-top: 3px; }
+    .btn-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./" class="brand">⚔️ ドパ勉バトルアリーナ</a>
+      <a href="./" class="back-link">🏠 ハブへ戻る</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ロビー画面 -->
+    <section id="view-lobby" class="arena-view active">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-tab="speed">⚡ 60秒スピードアタック</button>
+        <button type="button" class="mode-tab" data-tab="boss">🐉 5教科ボス戦（HP制）</button>
+        <button type="button" class="mode-tab" data-tab="revenge">🔁 忘却曲線リベンジ</button>
+      </div>
+
+      <div id="lobby-speed" class="card">
+        <h2 class="sec-title">⚡ 60秒スピードアタック</h2>
+        <p class="sec-sub">制限時間60秒で何問連続正解できるかに挑戦！連続正解でコンボ倍率（最大3倍）がアップし、結果は自動で今日の合格力ゲージ＆ヒートマップに記録されます。</p>
+        <div class="grid-cards" id="speed-cards"></div>
+      </div>
+
+      <div id="lobby-revenge" class="card" style="display:none;">
+        <h2 class="sec-title">🔁 忘却曲線リベンジ復習（1日後 → 3日後 → 7日後）</h2>
+        <p class="sec-sub">過去に間違えた問題を、忘れかけるベストなタイミングで自動再出題します。3回連続で正解すると「完全定着」になります！</p>
+        <div id="revenge-lobby-body"></div>
+      </div>
+
+      <div id="lobby-boss" class="card" style="display:none;">
+        <h2 class="sec-title">🐉 教科別ボス戦（HP制バトル）</h2>
+        <p class="sec-sub">正解でボスにダメージ（3連続正解以上でクリティカル1.5倍！）。不正解だと自分のHPが減少します。全6体のボス撃破を目指そう！</p>
+        <div class="grid-cards" id="boss-cards"></div>
+      </div>
+    </section>
+
+    <!-- プレイ画面 -->
+    <section id="view-play" class="arena-view">
+      <div class="card">
+        <div class="hud-bar">
+          <button type="button" id="quit-btn" class="back-link">← やめる</button>
+          <span class="hud-pill timer" id="hud-timer">⏱ 60.0s</span>
+          <span class="hud-pill combo" id="hud-combo">🔥 0コンボ</span>
+          <span class="hud-pill" id="hud-score">⭐ 0 pt</span>
+        </div>
+
+        <div id="speed-time-track" class="time-track"><div id="speed-time-fill" class="time-fill" style="width:100%"></div></div>
+
+        <div id="boss-stage" class="boss-stage" style="display:none;">
+          <div id="dmg-float" class="dmg-float">-25!</div>
+          <div class="boss-row">
+            <div class="boss-avatar" id="boss-avatar">🐉</div>
+            <div class="boss-info">
+              <div class="boss-name"><span id="boss-name">ボス</span><span id="boss-hp-txt">100 / 100</span></div>
+              <div class="hp-track"><div id="boss-hp-fill" class="hp-fill boss" style="width:100%"></div></div>
+              <div class="hp-lbl"><span>あなたのHP</span><span id="player-hp-txt">100 / 100</span></div>
+              <div class="hp-track" style="height:8px;margin-bottom:0;"><div id="player-hp-fill" class="hp-fill player" style="width:100%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <span class="q-tag" id="q-tag">5教科ミックス</span>
+        <div id="q-memo-hint" style="display:none;margin:0 0 10px;padding:7px 11px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.8rem;font-weight:800;"></div>
+        <p class="q-prompt" id="q-prompt">問題を読み込み中…</p>
+        <div class="choices-grid" id="choices-grid"></div>
+        <div class="feedback-bar" id="feedback-bar"></div>
+        <div id="q-bm-bar" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="q-bm-toggle" class="back-link" style="background:#ffffff;">☆ 要復習に追加</button>
+          <input type="text" id="q-bm-note" maxlength="120" placeholder="ひとことメモ（入力中は自動で進みません）" style="flex:1;min-width:160px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.8rem;">
+          <button type="button" id="q-bm-save" class="back-link" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;">💾 メモ保存</button>
+          <button type="button" id="q-bm-next" class="btn-primary" style="display:none;padding:6px 14px;font-size:0.8rem;">次の問題へ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 結果画面 -->
+    <section id="view-result" class="arena-view">
+      <div class="card result-box">
+        <div class="res-emoji" id="res-emoji">🏆</div>
+        <h2 class="res-title" id="res-title">バトル終了！</h2>
+        <p class="sec-sub" id="res-sub"></p>
+        <div class="res-stats">
+          <div class="res-stat"><div class="res-stat-lbl">スコア</div><div class="res-stat-val" id="res-score">0 pt</div></div>
+          <div class="res-stat"><div class="res-stat-lbl">正解 / 解答</div><div class="res-stat-val" id="res-acc">0 / 0</div></div>
+          <div class="res-stat"><div class="res-stat-lbl">最大コンボ</div><div class="res-stat-val" id="res-combo">0</div></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="retry-btn" class="btn-primary">もう1回挑戦する</button>
+          <button type="button" id="to-lobby-btn" class="btn-secondary">モード選択へ</button>
+          <a href="./" class="btn-secondary">🏠 ハブで記録を見る</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/motivation.js?v=v33"></script>
+  <script src="./dopatan/js/data-words.js"></script>
+  <script src="./dopabun/js/data-exam.js"></script>
+  <script src="./dopasuu/js/data-exam.js"></script>
+  <script src="./doparika/js/data-exam.js"></script>
+  <script src="./dopashakai/js/data-exam.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    const SUBJECTS = [
+      { id: 'all', name: '5教科ミックス', icon: '⚡', bossName: '高校入試ラスボス・ドパロード', bossIcon: '👑', bossHp: 180 },
+      { id: 'dopatan', name: '英単語（ドパタン）', icon: '🔤', bossName: 'ボキャブラリー・ドラゴン', bossIcon: '🐉', bossHp: 100 },
+      { id: 'dopabun', name: '英文法（ドパブン）', icon: '📘', bossName: 'グラマー・ゴーレム', bossIcon: '🗿', bossHp: 100 },
+      { id: 'dopasuu', name: '中学数学（ドパスウ）', icon: '📐', bossName: 'イコール・タイタン', bossIcon: '🤖', bossHp: 120 },
+      { id: 'doparika', name: '中学理科（ドパリカ）', icon: '🔬', bossName: 'サイエンス・キメラ', bossIcon: '🧬', bossHp: 120 },
+      { id: 'dopashakai', name: '中学社会（ドパシャカイ）', icon: '🌏', bossName: 'クロニクル魔王', bossIcon: '🏯', bossHp: 120 }
+    ];
+
+    // Simple Web Audio SFX
+    let actx = null;
+    function beep(freq, dur, type) {
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = type || 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.09, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Build unified question pools from all 5 official apps
+    function buildPool(subjectId) {
+      const pools = { dopatan: [], dopabun: [], dopasuu: [], doparika: [], dopashakai: [] };
+
+      if (window.DopatanWords && Array.isArray(window.DopatanWords.items)) {
+        const items = window.DopatanWords.items
+          .map(w => w ? ({
+            en: w.word || w.en || '',
+            ja: w.meaning || w.ja || '',
+            mode: w.mode || 'word'
+          }) : null)
+          .filter(w => w && w.mode === 'word' && w.en && w.ja);
+        const sampled = shuffle(items).slice(0, 140);
+        const allJa = items.map(w => w.ja);
+        sampled.forEach(w => {
+          const wrongs = [];
+          let guard = 0;
+          while (wrongs.length < 3 && guard < 40) {
+            guard++;
+            const cand = allJa[Math.floor(Math.random() * allJa.length)];
+            if (cand && cand !== w.ja && !wrongs.includes(cand)) wrongs.push(cand);
+          }
+          if (wrongs.length === 3) {
+            pools.dopatan.push({
+              tag: '英単語',
+              prompt: `次の英単語の意味は？ 「 ${w.en} 」`,
+              choices: shuffle([w.ja, ...wrongs]),
+              answer: w.ja,
+              explain: `${w.en} ＝ ${w.ja}`
+            });
+          }
+        });
+      }
+
+      if (window.DopabunExamData && Array.isArray(window.DopabunExamData.sets)) {
+        window.DopabunExamData.sets.forEach(s => {
+          (s.questions || []).forEach(q => {
+            if (q && Array.isArray(q.choices) && q.choices.length >= 2 && q.answer) {
+              pools.dopabun.push({
+                tag: '英文法',
+                prompt: q.ja ? `${q.prompt}（${q.ja}）` : q.prompt,
+                choices: shuffle(q.choices),
+                answer: q.answer,
+                explain: q.explain || `正解：${q.answer}`
+              });
+            }
+          });
+        });
+      }
+
+      const addExamObj = (obj, key, tagLabel) => {
+        if (!obj) return;
+        const seen = new Set();
+        Object.values(obj).forEach(list => {
+          if (!Array.isArray(list)) return;
+          list.forEach(q => {
+            if (q && q.prompt && Array.isArray(q.choices) && q.choices.length >= 2 && q.answer && !seen.has(q.prompt)) {
+              seen.add(q.prompt);
+              pools[key].push({
+                tag: q.tag || tagLabel,
+                prompt: q.prompt,
+                choices: shuffle(q.choices),
+                answer: q.answer,
+                explain: q.explain || `正解：${q.answer}`
+              });
+            }
+          });
+        });
+      };
+
+      addExamObj(window.DopasugakuExam, 'dopasuu', '数学');
+      addExamObj(window.DoparikaExam, 'doparika', '理科');
+      addExamObj(window.DopashakaiExam, 'dopashakai', '社会');
+
+      if (subjectId === 'all') {
+        return shuffle([...pools.dopatan, ...pools.dopabun, ...pools.dopasuu, ...pools.doparika, ...pools.dopashakai]);
+      }
+      return shuffle(pools[subjectId] || []);
+    }
+
+    let currentMode = 'speed'; // 'speed' | 'boss'
+    let currentSubject = 'all';
+    let pool = [];
+    let qIdx = 0;
+    let score = 0;
+    let solved = 0;
+    let correct = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let locked = false;
+    let timerId = null;
+    let timeLeft = 60.0;
+    let bossHp = 100;
+    let bossMaxHp = 100;
+    let playerHp = 100;
+
+    function showView(id) {
+      document.querySelectorAll('.arena-view').forEach(el => el.classList.toggle('active', el.id === id));
+    }
+
+    function renderLobby() {
+      const m = window.DopabenMotivation ? window.DopabenMotivation.load() : { battle: { speedBest: {}, bossesDefeated: [] } };
+      const bests = (m.battle && m.battle.speedBest) || {};
+      const wins = (m.battle && m.battle.bossesDefeated) || [];
+
+      document.getElementById('speed-cards').innerHTML = SUBJECTS.map(s => `
+        <button type="button" class="select-card" data-start-mode="speed" data-subj="${s.id}">
+          <div class="sc-top">
+            <span class="sc-icon">${s.icon}</span>
+            <span class="sc-badge">自己ベスト ${Number(bests[s.id] || 0).toLocaleString()} pt</span>
+          </div>
+          <div class="sc-name">${s.name}</div>
+          <div class="sc-meta">60秒タイムアタックに挑戦 →</div>
+        </button>
+      `).join('');
+
+      document.getElementById('boss-cards').innerHTML = SUBJECTS.map(s => {
+        const won = wins.includes(s.id);
+        return `
+        <button type="button" class="select-card" data-start-mode="boss" data-subj="${s.id}">
+          <div class="sc-top">
+            <span class="sc-icon">${s.bossIcon}</span>
+            <span class="sc-badge ${won ? 'won' : ''}">${won ? '✓ 撃破済み' : 'HP ' + s.bossHp}</span>
+          </div>
+          <div class="sc-name">${s.bossName}</div>
+          <div class="sc-meta">${s.name} で挑む →</div>
+        </button>`;
+      }).join('');
+
+      const revEl = document.getElementById('revenge-lobby-body');
+      if (revEl && window.DopabenMotivation) {
+        const st = window.DopabenMotivation.getRevengeStats();
+        revEl.innerHTML = `
+          <div class="res-stats" style="margin:10px 0 14px;">
+            <div class="res-stat"><div class="res-stat-lbl">今日の復習待ち</div><div class="res-stat-val">${st.dueCount}問</div></div>
+            <div class="res-stat"><div class="res-stat-lbl">リベンジ登録中</div><div class="res-stat-val">${st.totalActive}問</div></div>
+            <div class="res-stat"><div class="res-stat-lbl">✨ 完全定着</div><div class="res-stat-val">${st.masteredCount}問</div></div>
+          </div>
+          ${st.totalActive > 0
+            ? `<button type="button" id="start-revenge-btn" class="btn-primary" style="width:100%;margin-bottom:8px;">🔁 リベンジ復習をスタート（${st.dueCount > 0 ? '今日の復習 ' + st.dueCount + '問' : '先取り復習 ' + Math.min(15, st.totalActive) + '問'}）</button>`
+            : `<p class="sec-sub" style="margin:0 0 10px;">まだリベンジ待ちの問題がありません。60秒アタック・ボス戦・ミニ模試で間違えた問題が自動でここに登録されます！</p>`
+          }
+          ${(() => {
+            const bms = window.DopabenMotivation.getBookmarks ? window.DopabenMotivation.getBookmarks('all') : [];
+            return bms.length
+              ? `<button type="button" id="start-bookmarks-btn" class="btn-secondary" style="width:100%;">⭐ マイ苦手帳（ブックマーク ${bms.length}問）を解き直す</button>`
+              : '';
+          })()}
+        `;
+        const srb = document.getElementById('start-revenge-btn');
+        if (srb) srb.addEventListener('click', () => startRevenge());
+        const sbb = document.getElementById('start-bookmarks-btn');
+        if (sbb) sbb.addEventListener('click', () => startBookmarks());
+      }
+
+      document.querySelectorAll('[data-start-mode]').forEach(btn => {
+        btn.addEventListener('click', () => startGame(btn.dataset.startMode, btn.dataset.subj));
+      });
+    }
+
+
+    function startRevenge() {
+      const items = window.DopabenMotivation ? window.DopabenMotivation.getDueRevengeItems(true) : [];
+      if (!items.length) { alert('リベンジ待ちの問題がありません。'); return; }
+      currentMode = 'revenge';
+      currentSubject = 'all';
+      pool = items.map(it => ({
+        revengeId: it.id,
+        tag: `🔁 ${it.tag}（定着ステップ ${it.stage + 1}/3）`,
+        prompt: it.prompt,
+        choices: shuffle(it.choices),
+        answer: it.answer,
+        explain: it.explain
+      }));
+      qIdx = 0; score = 0; solved = 0; correct = 0; combo = 0; maxCombo = 0; locked = false;
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      document.getElementById('hud-timer').style.display = 'none';
+      document.getElementById('speed-time-track').style.display = 'none';
+      document.getElementById('boss-stage').style.display = 'none';
+      updateHud();
+      showView('view-play');
+      renderQuestion();
+    }
+
+    function startBookmarks() {
+      const items = (window.DopabenMotivation && window.DopabenMotivation.getBookmarks) ? window.DopabenMotivation.getBookmarks('all') : [];
+      const playable = items.filter(it => Array.isArray(it.choices) && it.choices.length >= 2 && it.answer);
+      if (!playable.length) { alert('解き直せるブックマーク問題がありません。'); return; }
+      currentMode = 'bookmarks';
+      currentSubject = 'all';
+      pool = playable.map(it => ({
+        subject: it.subject || 'all',
+        tag: `⭐ マイ苦手帳 ｜ ${it.tag || '要復習'}`,
+        prompt: it.prompt,
+        choices: shuffle(it.choices),
+        answer: it.answer,
+        explain: it.explain
+      }));
+      qIdx = 0; score = 0; solved = 0; correct = 0; combo = 0; maxCombo = 0; locked = false;
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      document.getElementById('hud-timer').style.display = 'none';
+      document.getElementById('speed-time-track').style.display = 'none';
+      document.getElementById('boss-stage').style.display = 'none';
+      updateHud();
+      showView('view-play');
+      renderQuestion();
+    }
+
+    function startGame(mode, subj) {
+      currentMode = mode;
+      currentSubject = subj;
+      pool = buildPool(subj);
+      if (!pool.length) {
+        alert('問題データの読み込みに失敗しました。');
+        return;
+      }
+      qIdx = 0; score = 0; solved = 0; correct = 0; combo = 0; maxCombo = 0; locked = false;
+      const meta = SUBJECTS.find(s => s.id === subj) || SUBJECTS[0];
+
+      if (timerId) { clearInterval(timerId); timerId = null; }
+
+      const isSpeed = mode === 'speed';
+      document.getElementById('hud-timer').style.display = isSpeed ? '' : 'none';
+      document.getElementById('speed-time-track').style.display = isSpeed ? 'block' : 'none';
+      document.getElementById('boss-stage').style.display = isSpeed ? 'none' : 'block';
+
+      if (isSpeed) {
+        timeLeft = 60.0;
+        updateTimerUi();
+        timerId = setInterval(() => {
+          timeLeft = Math.max(0, timeLeft - 0.1);
+          updateTimerUi();
+          if (timeLeft <= 0) {
+            clearInterval(timerId);
+            timerId = null;
+            finishGame(true);
+          }
+        }, 100);
+      } else {
+        bossMaxHp = meta.bossHp;
+        bossHp = meta.bossHp;
+        playerHp = 100;
+        document.getElementById('boss-avatar').textContent = meta.bossIcon;
+        document.getElementById('boss-name').textContent = meta.bossName;
+        updateBossUi();
+      }
+
+      updateHud();
+      showView('view-play');
+      renderQuestion();
+    }
+
+    function updateTimerUi() {
+      const el = document.getElementById('hud-timer');
+      el.textContent = `⏱ ${timeLeft.toFixed(1)}s`;
+      el.classList.toggle('urgent', timeLeft <= 10);
+      document.getElementById('speed-time-fill').style.width = `${Math.max(0, (timeLeft / 60) * 100)}%`;
+    }
+
+    function updateBossUi() {
+      document.getElementById('boss-hp-txt').textContent = `${Math.max(0, bossHp)} / ${bossMaxHp}`;
+      document.getElementById('boss-hp-fill').style.width = `${Math.max(0, (bossHp / bossMaxHp) * 100)}%`;
+      document.getElementById('player-hp-txt').textContent = `${Math.max(0, playerHp)} / 100`;
+      document.getElementById('player-hp-fill').style.width = `${Math.max(0, playerHp)}%`;
+    }
+
+    function updateHud() {
+      document.getElementById('hud-combo').textContent = `🔥 ${combo}コンボ`;
+      document.getElementById('hud-score').textContent = `⭐ ${score.toLocaleString()} pt`;
+    }
+
+    let nextTimerId = null;
+    let activeQuestion = null;
+
+    function renderQuestion() {
+      if (nextTimerId) { clearTimeout(nextTimerId); nextTimerId = null; }
+      if ((currentMode === 'revenge' || currentMode === 'bookmarks') && qIdx >= pool.length) { finishGame(true); return; }
+      if (qIdx >= pool.length) { pool = shuffle(pool); qIdx = 0; }
+      const q = pool[qIdx++];
+      activeQuestion = q;
+      locked = false;
+      document.getElementById('q-tag').textContent = q.tag || 'クイズ';
+      document.getElementById('q-prompt').textContent = q.prompt;
+
+      const hintEl = document.getElementById('q-memo-hint');
+      const bm = (window.DopabenMotivation && window.DopabenMotivation.getBookmark) ? window.DopabenMotivation.getBookmark(q.prompt) : null;
+      if (hintEl) {
+        if (bm && bm.note) {
+          hintEl.style.display = 'block';
+          hintEl.textContent = '📝 自分メモ：' + bm.note;
+        } else {
+          hintEl.style.display = 'none';
+          hintEl.textContent = '';
+        }
+      }
+      const bmBar = document.getElementById('q-bm-bar');
+      if (bmBar) bmBar.style.display = 'none';
+      const nextBtn = document.getElementById('q-bm-next');
+      if (nextBtn) nextBtn.style.display = 'none';
+
+      const fb = document.getElementById('feedback-bar');
+      fb.className = 'feedback-bar';
+      fb.textContent = '';
+
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+      q.choices.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice-btn';
+        b.textContent = c;
+        b.addEventListener('click', () => handleAnswer(b, c, q));
+        grid.appendChild(b);
+      });
+    }
+
+    function handleAnswer(btn, choice, q) {
+      if (locked) return;
+      locked = true;
+      solved += 1;
+      const isOk = choice === q.answer;
+      const btns = Array.from(document.querySelectorAll('.choice-btn'));
+      btns.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.answer) b.classList.add('ok');
+      });
+
+      const fb = document.getElementById('feedback-bar');
+      if (currentMode === 'revenge' && q.revengeId && window.DopabenMotivation) {
+        window.DopabenMotivation.recordRevengeResult(q.revengeId, isOk);
+      } else if (!isOk && window.DopabenMotivation) {
+        window.DopabenMotivation.addRevengeItem({ ...q, subject: currentSubject });
+      }
+      if (isOk) {
+        correct += 1;
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+        const mult = combo >= 8 ? 3 : combo >= 5 ? 2 : combo >= 3 ? 1.5 : 1;
+        const pts = Math.round(100 * mult);
+        score += pts;
+        beep(880, 0.12, 'triangle');
+        fb.className = 'feedback-bar ok';
+        fb.textContent = `⭕ 正解！ +${pts} pt（${mult}倍） ${q.explain ? '｜ ' + q.explain : ''}`;
+
+        if (currentMode === 'boss') {
+          const isCrit = combo >= 3;
+          const dmg = isCrit ? 30 : 20;
+          bossHp = Math.max(0, bossHp - dmg);
+          updateBossUi();
+          const st = document.getElementById('boss-stage');
+          st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+          const df = document.getElementById('dmg-float');
+          df.textContent = isCrit ? `💥 CRITICAL -${dmg}!` : `-${dmg}!`;
+          df.classList.add('show');
+          setTimeout(() => df.classList.remove('show'), 450);
+          if (bossHp <= 0) {
+            updateHud();
+            setTimeout(() => finishGame(true), 650);
+            return;
+          }
+        }
+      } else {
+        combo = 0;
+        btn.classList.add('ng');
+        beep(220, 0.18, 'sawtooth');
+        fb.className = 'feedback-bar ng';
+        fb.textContent = `❌ 正解は「${q.answer}」 ${q.explain ? '｜ ' + q.explain : ''}`;
+
+        if (currentMode === 'boss') {
+          playerHp = Math.max(0, playerHp - 20);
+          updateBossUi();
+          if (playerHp <= 0) {
+            updateHud();
+            setTimeout(() => finishGame(false), 750);
+            return;
+          }
+        }
+      }
+
+      updateHud();
+      // ブックマーク＆メモバーを表示（スピードアタック以外、または不正解時）
+      const bmBar = document.getElementById('q-bm-bar');
+      const bmToggle = document.getElementById('q-bm-toggle');
+      const bmNote = document.getElementById('q-bm-note');
+      const bmNext = document.getElementById('q-bm-next');
+      if (bmBar && currentMode !== 'speed' && window.DopabenMotivation) {
+        const curBm = window.DopabenMotivation.getBookmark(q.prompt);
+        bmToggle.textContent = curBm ? '⭐ 要復習（登録済）' : '☆ 要復習に追加';
+        bmToggle.style.background = curBm ? '#fef3c7' : '#ffffff';
+        bmToggle.style.borderColor = curBm ? '#f59e0b' : '#e2e8f0';
+        bmNote.value = curBm ? (curBm.note || '') : '';
+        bmBar.style.display = 'flex';
+      }
+
+      const delay = currentMode === 'speed' ? (isOk ? 320 : 750) : (isOk ? 900 : 1900);
+      nextTimerId = setTimeout(() => {
+        if (currentMode === 'speed' && timeLeft <= 0) return;
+        renderQuestion();
+      }, delay);
+    }
+
+    function finishGame(won) {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      const meta = SUBJECTS.find(s => s.id === currentSubject) || SUBJECTS[0];
+      if (window.DopabenMotivation) {
+        window.DopabenMotivation.recordBattleResult(currentMode, currentSubject, score, solved, correct, currentMode === 'boss' && won);
+      }
+
+      if (currentMode === 'bookmarks') {
+        document.getElementById('res-emoji').textContent = '⭐';
+        document.getElementById('res-title').textContent = 'マイ苦手帳の復習完了！';
+        document.getElementById('res-sub').textContent = `${solved}問中 ${correct}問正解！自分メモを活かしてしっかり復習できました。`;
+      } else if (currentMode === 'revenge') {
+        document.getElementById('res-emoji').textContent = '🔁';
+        document.getElementById('res-title').textContent = '忘却曲線リベンジ完了！';
+        document.getElementById('res-sub').textContent = `${solved}問中 ${correct}問正解！正解した問題は次回の復習間隔（3日後→7日後→完全定着）へステップアップしました。`;
+      } else if (currentMode === 'speed') {
+        document.getElementById('res-emoji').textContent = '⚡';
+        document.getElementById('res-title').textContent = '60秒スピードアタック完了！';
+        document.getElementById('res-sub').textContent = `${meta.name} で ${solved}問挑戦・${correct}問正解！今日の合格力ゲージに記録されました。`;
+      } else if (won) {
+        beep(1046, 0.25, 'triangle');
+        document.getElementById('res-emoji').textContent = '🏆';
+        document.getElementById('res-title').textContent = `${meta.bossName} を撃破！`;
+        document.getElementById('res-sub').textContent = '見事勝利！撃破バッジを獲得し、今日の合格力ゲージ＆学習ヒートマップに記録されました！';
+      } else {
+        document.getElementById('res-emoji').textContent = '🔥';
+        document.getElementById('res-title').textContent = '惜敗…もう一度挑戦しよう！';
+        document.getElementById('res-sub').textContent = `${correct}問正解の経験値はしっかり今日の学習記録に保存されました。`;
+      }
+
+      document.getElementById('res-score').textContent = `${score.toLocaleString()} pt`;
+      document.getElementById('res-acc').textContent = `${correct} / ${solved}`;
+      document.getElementById('res-combo').textContent = `${maxCombo}`;
+      showView('view-result');
+      renderLobby();
+    }
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const t = tab.dataset.tab;
+        document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b === tab));
+        document.getElementById('lobby-speed').style.display = t === 'speed' ? 'block' : 'none';
+        document.getElementById('lobby-boss').style.display = t === 'boss' ? 'block' : 'none';
+        document.getElementById('lobby-revenge').style.display = t === 'revenge' ? 'block' : 'none';
+      });
+    });
+
+    document.getElementById('quit-btn').addEventListener('click', () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      renderLobby();
+      showView('view-lobby');
+    });
+    const pauseForMemo = () => {
+      if (nextTimerId) { clearTimeout(nextTimerId); nextTimerId = null; }
+      const nb = document.getElementById('q-bm-next');
+      if (nb) nb.style.display = 'inline-flex';
+    };
+    const bmNoteEl = document.getElementById('q-bm-note');
+    if (bmNoteEl) bmNoteEl.addEventListener('focus', pauseForMemo);
+    const bmToggleEl = document.getElementById('q-bm-toggle');
+    if (bmToggleEl) bmToggleEl.addEventListener('click', () => {
+      pauseForMemo();
+      if (!activeQuestion || !window.DopabenMotivation) return;
+      const res = window.DopabenMotivation.toggleBookmark({ ...activeQuestion, subject: activeQuestion.subject || currentSubject, note: bmNoteEl ? bmNoteEl.value : '' });
+      bmToggleEl.textContent = res.bookmarked ? '⭐ 要復習（登録済）' : '☆ 要復習に追加';
+      bmToggleEl.style.background = res.bookmarked ? '#fef3c7' : '#ffffff';
+      bmToggleEl.style.borderColor = res.bookmarked ? '#f59e0b' : '#e2e8f0';
+    });
+    const bmSaveEl = document.getElementById('q-bm-save');
+    if (bmSaveEl) bmSaveEl.addEventListener('click', () => {
+      pauseForMemo();
+      if (!activeQuestion || !window.DopabenMotivation) return;
+      window.DopabenMotivation.saveBookmarkNote({ ...activeQuestion, subject: activeQuestion.subject || currentSubject }, bmNoteEl ? bmNoteEl.value : '');
+      bmToggleEl.textContent = '⭐ 要復習（登録済）';
+      bmToggleEl.style.background = '#fef3c7';
+      bmToggleEl.style.borderColor = '#f59e0b';
+      const orig = bmSaveEl.textContent;
+      bmSaveEl.textContent = '✓ 保存済';
+      setTimeout(() => { bmSaveEl.textContent = orig; }, 1000);
+    });
+    const bmNextEl = document.getElementById('q-bm-next');
+    if (bmNextEl) bmNextEl.addEventListener('click', () => renderQuestion());
+
+    document.getElementById('retry-btn').addEventListener('click', () => currentMode === 'revenge' ? startRevenge() : (currentMode === 'bookmarks' ? startBookmarks() : startGame(currentMode, currentSubject)));
+    document.getElementById('to-lobby-btn').addEventListener('click', () => { renderLobby(); showView('view-lobby'); });
+
+    // URLパラメータ ?mode=boss / revenge / bookmarks に対応
+    const params = new URLSearchParams(location.search);
+    if (params.get('mode') === 'boss') {
+      document.querySelector('[data-tab="boss"]').click();
+    } else if (params.get('mode') === 'revenge') {
+      document.querySelector('[data-tab="revenge"]').click();
+    }
+    renderLobby();
+    if (params.get('mode') === 'bookmarks') {
+      document.querySelector('[data-tab="revenge"]').click();
+      startBookmarks();
+    }
+  })();
+  </script>
+</body>
+</html>

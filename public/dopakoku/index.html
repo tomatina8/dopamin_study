@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ドパコク｜中学国語（文法・現代文・古文漢文・漢字語彙）</title>
+  <meta name="description" content="中学国語を体系的に攻略する学習アプリ「ドパコク」。文法・現代文・古文漢文の18単元レッスン（対話型解説動画つき）と、漢検3級合格レベルの漢字・四字熟語・ことわざ慣用句・故事成語のミニクイズ500問を収録。">
+  <meta name="theme-color" content="#e11d48">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./css/style.css?v=v38">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a href="../index.html" class="hub-back-link">← ドパ勉ハブ</a>
+        <a href="./index.html" class="brand-badge">
+          <span class="brand-icon" aria-hidden="true">国</span>
+          <span class="brand-title">ドパコク</span>
+          <span class="brand-sub">中学国語</span>
+        </a>
+      </div>
+      <div class="header-stats">
+        <span class="stat-pill streak" id="hdr-streak">🔥 0日連続</span>
+        <span class="stat-pill score" id="hdr-score">⭐ 0 pt</span>
+        <button type="button" class="sound-toggle" id="btn-sound" aria-label="効果音の切り替え">🔊 音ON</button>
+      </div>
+    </div>
+    <nav class="main-nav" role="tablist" aria-label="学習メニュー">
+      <button type="button" class="nav-tab active" data-tab="lessons" role="tab" aria-selected="true">📚 単元レッスン (18)</button>
+      <button type="button" class="nav-tab" data-tab="miniquiz" role="tab" aria-selected="false">⚡ 漢字・語彙ミニクイズ</button>
+      <button type="button" class="nav-tab" data-tab="glossary" role="tab" aria-selected="false">📖 国語辞典・苦手帳</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ===== 1. 単元レッスン一覧 ===== -->
+    <section id="view-lessons" class="view active">
+      <div class="hero-card">
+        <div>
+          <h1>中学国語を「型」と「語彙」で一気に攻略。</h1>
+          <p>文法・現代文・古文漢文の18単元レッスンと、漢検3級漢字・四字熟語・ことわざ・故事成語のミニクイズで得点力を伸ばそう。</p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="btn-daily5">🌟 今日の5問に挑戦</button>
+          <button type="button" class="btn btn-soft" id="btn-goto-miniquiz">⚡ 漢字・語彙クイズへ</button>
+        </div>
+      </div>
+
+      <div class="progress-strip">
+        <span class="progress-label">単元クリア進捗</span>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="lesson-progress-fill" style="width:0%"></div></div>
+        <span class="progress-val" id="lesson-progress-text">0 / 18 単元</span>
+      </div>
+
+      <div class="filter-row" id="domain-filters" role="tablist" aria-label="分野フィルター">
+        <button type="button" class="filter-pill active" data-domain="all">すべて (18)</button>
+        <button type="button" class="filter-pill" data-domain="grammar">📘 文法 (6)</button>
+        <button type="button" class="filter-pill" data-domain="modern">📗 現代文 (6)</button>
+        <button type="button" class="filter-pill" data-domain="classic">📜 古文・漢文 (6)</button>
+      </div>
+
+      <div class="unit-grid" id="unit-grid"></div>
+    </section>
+
+    <!-- ===== 1B. 単元レッスン詳細 ===== -->
+    <section id="view-lesson-detail" class="view">
+      <div class="lesson-topbar">
+        <button type="button" class="btn btn-sm" id="btn-back-lessons">← 単元一覧に戻る</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-start-unit-drill-top">✍️ 単元演習（8問）に挑戦</button>
+        </div>
+      </div>
+      <article class="lesson-card" id="lesson-detail-body"></article>
+    </section>
+
+    <!-- ===== 2. 漢字・語彙ミニクイズ ===== -->
+    <section id="view-miniquiz" class="view">
+      <div class="hero-card">
+        <div>
+          <h1>⚡ 漢字・語彙ミニクイズ（全500問）</h1>
+          <p>漢検3級合格レベルの漢字（320問）・四字熟語（70問）・ことわざ／慣用句（65問）・故事成語（45問）を5問〜20問で徹底演習！</p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="btn-mix-10">🔥 ミックス 10問</button>
+          <button type="button" class="btn btn-soft" id="btn-mix-20">📝 本番形式 20問</button>
+          <button type="button" class="btn btn-soft" id="btn-weak-quiz">🎯 苦手リベンジ (<span id="weak-count-badge">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="miniquiz-grid" id="miniquiz-grid"></div>
+    </section>
+
+    <!-- ===== 3. クイズ実行画面 ===== -->
+    <section id="view-quiz" class="view">
+      <div class="lesson-topbar">
+        <button type="button" class="btn btn-sm" id="btn-quit-quiz">← 戻る</button>
+        <span class="q-progress" id="quiz-title-label">クイズ</span>
+      </div>
+      <div class="quiz-shell" id="quiz-shell"></div>
+    </section>
+
+    <!-- ===== 4. 国語辞典・苦手帳 ===== -->
+    <section id="view-glossary" class="view">
+      <div class="glossary-controls">
+        <input type="search" id="glossary-search" class="search-input" placeholder="漢字・四字熟語・ことわざ・故事成語を検索…">
+      </div>
+      <div class="filter-row" id="glossary-filters">
+        <button type="button" class="filter-pill active" data-gcat="all">すべて</button>
+        <button type="button" class="filter-pill" data-gcat="kanji">✍️ 漢字</button>
+        <button type="button" class="filter-pill" data-gcat="yoji">🀄 四字熟語</button>
+        <button type="button" class="filter-pill" data-gcat="kotowaza">🏮 ことわざ・慣用句</button>
+        <button type="button" class="filter-pill" data-gcat="koji">📜 故事成語</button>
+        <button type="button" class="filter-pill" data-gcat="bookmarked">⭐ ブックマーク</button>
+        <button type="button" class="filter-pill" data-gcat="weak">⚠️ 苦手</button>
+      </div>
+      <div class="glossary-list" id="glossary-list"></div>
+    </section>
+  </main>
+
+  <script src="../js/motivation.js?v=v38"></script>
+  <script src="../js/red-sheet.js?v=v38"></script>
+  <script src="./js/sound.js?v=v38"></script>
+  <script src="./js/pwa.js?v=v38"></script>
+  <script src="./js/data-grammar.js?v=v38"></script>
+  <script src="./js/data-modern.js?v=v38"></script>
+  <script src="./js/data-classic.js?v=v38"></script>
+  <script src="./js/data-miniquiz.js?v=v38"></script>
+  <script src="./js/app.js?v=v38"></script>
+</body>
+</html>

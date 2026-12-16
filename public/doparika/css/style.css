@@ -5564,3 +5564,33 @@ html, body {
   font-weight: 900;
   letter-spacing: 0.02em;
 }
+
+/* === V1.10 Doparika Lesson Table Horizontal Scroll Fix === */
+#panel-lesson .table-scroll,
+#lesson-table-wrap .table-scroll,
+.pronoun-wrap .table-scroll {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+}
+#panel-lesson .lesson-table,
+.pronoun-wrap .lesson-table {
+  width: max-content !important;
+  min-width: 100% !important;
+  overflow: visible !important;
+}
+#panel-lesson .lesson-table th,
+#panel-lesson .lesson-table td,
+.pronoun-wrap .lesson-table th,
+.pronoun-wrap .lesson-table td {
+  min-width: 112px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* V1.11 用語チェックヒント: 誤答1つ消去 */
+.choice-btn.choice-eliminated { opacity: 0.32 !important; text-decoration: line-through !important; pointer-events: none !important; }

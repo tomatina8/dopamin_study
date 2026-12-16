@@ -1,0 +1,23 @@
+{
+  "id": "/?source=pwa",
+  "name": "ドパ勉シリーズ｜中学5教科オールインワン",
+  "short_name": "ドパ勉",
+  "description": "ドパタン・ドパブン・ドパスウ・ドパリカ・ドパシャカイの全5教科を1つのアプリで学べる高校入試完全攻略PWA。",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "lang": "ja",
+  "launch_handler": {
+    "client_mode": ["focus-existing", "auto"]
+  },
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

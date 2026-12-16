@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>📝 ドパ勉 5教科ミニ模試 — レーダーチャート＆弱点診断</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+      --ng: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .back-link:hover { border-color: var(--accent); color: var(--accent); }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .sec-title { margin: 0 0 6px; font-size: 1.15rem; font-weight: 900; }
+    .sec-sub { margin: 0 0 16px; font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .preset-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preset-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.1);
+    }
+    .preset-badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .preset-name { font-size: 1rem; font-weight: 900; color: var(--ink); }
+    .preset-desc { font-size: 0.79rem; color: var(--muted); line-height: 1.5; }
+
+    .custom-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .subj-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .subj-check-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Exam Play */
+    .exam-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .hud-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+    .hud-pill.timer { background: #eff6ff; color: var(--accent); }
+    .hud-pill.timer.urgent { background: #fef2f2; color: var(--ng); }
+
+    .q-nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .q-pill {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .q-pill.answered { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
+    .q-pill.current { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .q-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .q-prompt {
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.65;
+      margin: 0 0 16px;
+    }
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 580px) { .choices-grid { grid-template-columns: 1fr; } }
+    .choice-btn {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.45;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .choice-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+    .choice-btn.selected {
+      border-color: var(--accent);
+      background: #eff6ff;
+      color: #1e3a8a;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+    .exam-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Result Screen */
+    .result-hero {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 680px) { .result-hero { grid-template-columns: 1fr; } }
+    .score-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .kpi-lbl { font-size: 0.7rem; color: var(--subtle); font-weight: 700; }
+    .kpi-val { font-size: 1.28rem; font-weight: 900; color: var(--ink); margin-top: 2px; }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .subj-bar-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      width: 100%;
+    }
+    .subj-bar-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .weak-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .weak-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .review-item.ok { border-left: 4px solid var(--ok); }
+    .review-item.ng { border-left: 4px solid var(--ng); }
+    .memo-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .memo-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+    .bm-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bm-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+    .hist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      background: #ffffff;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="./" class="brand">📝 ドパ勉 5教科ミニ模試</a>
+      <a href="./" class="back-link">🏠 ハブへ戻る</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ロビー -->
+    <section id="view-lobby" class="view active">
+      <div class="card">
+        <h1 class="sec-title">📝 5教科横断 ミニ模試＆レーダーチャート診断</h1>
+        <p class="sec-sub">本番形式で5教科の実力をまとめてチェック！採点後に<strong>偏差値目安・5教科レーダーチャート・苦手単元ワースト3（解説直リンク）</strong>を自動診断し、間違えた問題は忘却曲線リベンジへ自動登録されます。</p>
+
+        <div class="preset-grid">
+          <button type="button" class="preset-card" id="start-15-btn">
+            <span class="preset-badge">おすすめ・約10分</span>
+            <div class="preset-name">🌟 全5教科バランス模試（15問）</div>
+            <div class="preset-desc">英単語・英文法・数学・理科・社会から各3問ずつ出題。スキマ時間で5教科バランスを診断します。</div>
+          </button>
+          <button type="button" class="preset-card" id="start-25-btn">
+            <span class="preset-badge">実戦・約15分</span>
+            <div class="preset-name">🏆 全5教科フルミニ模試（25問）</div>
+            <div class="preset-desc">全5教科から各5問ずつ出題。より精度の高いレーダーチャートと苦手単元分析ができます。</div>
+          </button>
+        </div>
+
+        <div class="custom-box">
+          <strong style="font-size:0.88rem;">🎯 選択教科カスタム模試（選んだ教科×5問）</strong>
+          <div class="subj-checks" id="custom-subj-checks">
+            <label class="subj-check-lbl"><input type="checkbox" value="dopatan" checked> 🔤 英単語</label>
+            <label class="subj-check-lbl"><input type="checkbox" value="dopabun" checked> 📘 英文法</label>
+            <label class="subj-check-lbl"><input type="checkbox" value="dopasuu" checked> 📐 数学</label>
+            <label class="subj-check-lbl"><input type="checkbox" value="doparika" checked> 🔬 理科</label>
+            <label class="subj-check-lbl"><input type="checkbox" value="dopashakai" checked> 🌏 社会</label>
+          </div>
+          <button type="button" class="btn-primary" id="start-custom-btn">選択した教科で模試をスタート →</button>
+        </div>
+      </div>
+
+      <div class="card" id="history-card">
+        <h2 class="sec-title" style="font-size:1rem;">📈 過去のミニ模試きろく</h2>
+        <div id="mock-history-list"></div>
+      </div>
+    </section>
+
+    <!-- 受験画面 -->
+    <section id="view-exam" class="view">
+      <div class="card">
+        <div class="exam-hud">
+          <button type="button" id="quit-exam-btn" class="back-link">← 中断する</button>
+          <span class="hud-pill" id="hud-progress">第 1 / 15 問</span>
+          <span class="hud-pill timer" id="hud-timer">⏱ 10:00</span>
+        </div>
+
+        <div class="q-nav-pills" id="q-nav-pills"></div>
+
+        <span class="q-tag" id="exam-q-tag">教科</span>
+        <p class="q-prompt" id="exam-q-prompt">読み込み中…</p>
+        <div class="choices-grid" id="exam-choices"></div>
+
+        <div class="exam-footer">
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="prev-q-btn" class="btn-secondary">← 前の問題</button>
+            <button type="button" id="next-q-btn" class="btn-secondary">次の問題 →</button>
+          </div>
+          <button type="button" id="submit-exam-btn" class="btn-primary">✅ 採点して診断を見る</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 診断結果画面 -->
+    <section id="view-result" class="view">
+      <div class="card">
+        <div class="result-hero">
+          <div>
+            <span class="rank-badge" id="res-rank-badge">判定ランク A</span>
+            <h2 class="sec-title" style="margin-top:8px;" id="res-headline">ミニ模試 診断レポート</h2>
+            <p class="sec-sub" id="res-comment" style="margin-bottom:10px;"></p>
+            <div class="score-kpi-grid">
+              <div class="kpi-box"><div class="kpi-lbl">100点換算</div><div class="kpi-val" id="res-score100">0点</div></div>
+              <div class="kpi-box"><div class="kpi-lbl">偏差値目安</div><div class="kpi-val" id="res-dev" style="color:#2563eb;">50.0</div></div>
+              <div class="kpi-box"><div class="kpi-lbl">正解数</div><div class="kpi-val" id="res-raw">0 / 15</div></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button type="button" id="retry-lobby-btn" class="btn-primary">もう1回受験する</button>
+              <a href="./battle.html?mode=revenge" class="btn-secondary">🔁 間違えた問題をリベンジ</a>
+              <a href="./" class="btn-secondary">🏠 ハブへ戻る</a>
+            </div>
+          </div>
+
+          <div class="radar-wrap">
+            <strong style="font-size:0.84rem;color:#334155;margin-bottom:4px;">🕸️ 5教科バランス レーダーチャート</strong>
+            <div id="radar-svg-host"></div>
+            <div class="subj-bar-list" id="subj-bar-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="sec-title" style="font-size:1rem;">🎯 苦手単元ワースト3（優先して復習しよう）</h3>
+        <div id="weak-units-list" class="weak-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="sec-title" style="font-size:1rem;">📋 全問ふりかえり（⭐要復習ブックマーク＆ひとことメモ）</h3>
+        <p class="sec-sub" style="margin-bottom:12px;">気になった問題は「⭐ 要復習」や「ひとことメモ」を残すと、ハブの<strong>マイ苦手帳</strong>と<strong>忘却曲線リベンジ</strong>に自動で引き継がれます。</p>
+        <div id="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/motivation.js?v=v33"></script>
+  <script src="./dopatan/js/data-words.js"></script>
+  <script src="./dopabun/js/data-exam.js"></script>
+  <script src="./dopasuu/js/data-exam.js"></script>
+  <script src="./doparika/js/data-exam.js"></script>
+  <script src="./dopashakai/js/data-exam.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    const SUBJ_ORDER = ['dopatan', 'dopabun', 'dopasuu', 'doparika', 'dopashakai'];
+    const SUBJ_META = {
+      dopatan: { name: '英単語', app: 'ドパタン', icon: '🔤', url: './dopatan/' },
+      dopabun: { name: '英文法', app: 'ドパブン', icon: '📘', url: './dopabun/' },
+      dopasuu: { name: '数学', app: 'ドパスウ', icon: '📐', url: './dopasuu/' },
+      doparika: { name: '理科', app: 'ドパリカ', icon: '🔬', url: './doparika/' },
+      dopashakai: { name: '社会', app: 'ドパシャカイ', icon: '🌏', url: './dopashakai/' }
+    };
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildSubjectPools() {
+      const pools = { dopatan: [], dopabun: [], dopasuu: [], doparika: [], dopashakai: [] };
+
+      if (window.DopatanWords && Array.isArray(window.DopatanWords.items)) {
+        const items = window.DopatanWords.items
+          .map(w => w ? ({
+            en: w.word || w.en || '',
+            ja: w.meaning || w.ja || '',
+            stage: w.stage || '',
+            mode: w.mode || 'word'
+          }) : null)
+          .filter(w => w && w.mode === 'word' && w.en && w.ja);
+        const sampled = shuffle(items).slice(0, 120);
+        const allJa = items.map(w => w.ja);
+        sampled.forEach(w => {
+          const wrongs = [];
+          let guard = 0;
+          while (wrongs.length < 3 && guard < 40) {
+            guard++;
+            const cand = allJa[Math.floor(Math.random() * allJa.length)];
+            if (cand && cand !== w.ja && !wrongs.includes(cand)) wrongs.push(cand);
+          }
+          if (wrongs.length === 3) {
+            pools.dopatan.push({
+              subject: 'dopatan',
+              tag: w.stage ? `英単語（${w.stage}）` : '英単語',
+              prompt: `次の英単語の意味は？ 「 ${w.en} 」`,
+              choices: shuffle([w.ja, ...wrongs]),
+              answer: w.ja,
+              explain: `${w.en} ＝ ${w.ja}`
+            });
+          }
+        });
+      }
+
+      if (window.DopabunExamData && Array.isArray(window.DopabunExamData.sets)) {
+        window.DopabunExamData.sets.forEach(s => {
+          (s.questions || []).forEach(q => {
+            if (q && Array.isArray(q.choices) && q.choices.length >= 2 && q.answer) {
+              pools.dopabun.push({
+                subject: 'dopabun',
+                tag: s.title || q.tag || '英文法',
+                prompt: q.ja ? `${q.prompt}（${q.ja}）` : q.prompt,
+                choices: shuffle(q.choices),
+                answer: q.answer,
+                explain: q.explain || `正解：${q.answer}`
+              });
+            }
+          });
+        });
+      }
+
+      const addExamObj = (obj, slug, fallbackTag) => {
+        if (!obj) return;
+        const seen = new Set();
+        Object.entries(obj).forEach(([k, list]) => {
+          if (!Array.isArray(list)) return;
+          list.forEach(q => {
+            if (q && q.prompt && Array.isArray(q.choices) && q.choices.length >= 2 && q.answer && !seen.has(q.prompt)) {
+              seen.add(q.prompt);
+              pools[slug].push({
+                subject: slug,
+                tag: q.tag || fallbackTag,
+                prompt: q.prompt,
+                choices: shuffle(q.choices),
+                answer: q.answer,
+                explain: q.explain || `正解：${q.answer}`
+              });
+            }
+          });
+        });
+      };
+
+      addExamObj(window.DopasugakuExam, 'dopasuu', '中学数学');
+      addExamObj(window.DoparikaExam, 'doparika', '中学理科');
+      addExamObj(window.DopashakaiExam, 'dopashakai', '中学社会');
+
+      return pools;
+    }
+
+    let examQuestions = [];
+    let userAnswers = [];
+    let curIdx = 0;
+    let examModeLabel = '5教科バランス模試';
+    let timerSec = 600;
+    let timerId = null;
+
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startMockExam(subjects, perSubj, minutes, modeLabel) {
+      const pools = buildSubjectPools();
+      const picked = [];
+      subjects.forEach(slug => {
+        const list = shuffle(pools[slug] || []).slice(0, perSubj);
+        list.forEach(q => picked.push(q));
+      });
+      if (!picked.length) {
+        alert('問題データの読み込みに失敗しました。');
+        return;
+      }
+      examQuestions = picked;
+      userAnswers = new Array(picked.length).fill(null);
+      curIdx = 0;
+      examModeLabel = modeLabel;
+      timerSec = minutes * 60;
+
+      if (timerId) clearInterval(timerId);
+      updateTimerUi();
+      timerId = setInterval(() => {
+        timerSec = Math.max(0, timerSec - 1);
+        updateTimerUi();
+        if (timerSec <= 0) {
+          clearInterval(timerId);
+          timerId = null;
+          gradeExam();
+        }
+      }, 1000);
+
+      showView('view-exam');
+      renderExamQuestion();
+    }
+
+    function updateTimerUi() {
+      const el = document.getElementById('hud-timer');
+      el.textContent = `⏱ ${formatTime(timerSec)}`;
+      el.classList.toggle('urgent', timerSec <= 60);
+    }
+
+    function renderExamQuestion() {
+      const q = examQuestions[curIdx];
+      const meta = SUBJ_META[q.subject] || { icon: '📘', name: '問題' };
+      document.getElementById('hud-progress').textContent = `第 ${curIdx + 1} / ${examQuestions.length} 問`;
+      document.getElementById('exam-q-tag').textContent = `${meta.icon} ${meta.name} ｜ ${q.tag}`;
+      document.getElementById('exam-q-prompt').textContent = q.prompt;
+
+      const pillsEl = document.getElementById('q-nav-pills');
+      pillsEl.innerHTML = examQuestions.map((_, i) => {
+        const cls = i === curIdx ? 'current' : (userAnswers[i] !== null ? 'answered' : '');
+        return `<button type="button" class="q-pill ${cls}" data-qidx="${i}">${i + 1}</button>`;
+      }).join('');
+      pillsEl.querySelectorAll('.q-pill').forEach(b => {
+        b.addEventListener('click', () => {
+          curIdx = Number(b.dataset.qidx);
+          renderExamQuestion();
+        });
+      });
+
+      const grid = document.getElementById('exam-choices');
+      grid.innerHTML = '';
+      q.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn' + (userAnswers[curIdx] === c ? ' selected' : '');
+        btn.textContent = c;
+        btn.addEventListener('click', () => {
+          userAnswers[curIdx] = c;
+          renderExamQuestion();
+        });
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('prev-q-btn').disabled = curIdx === 0;
+      document.getElementById('next-q-btn').disabled = curIdx === examQuestions.length - 1;
+    }
+
+    function buildRadarSvg(bySubject) {
+      const cx = 130, cy = 126, rMax = 84;
+      const n = SUBJ_ORDER.length;
+      const pt = (idx, ratio) => {
+        const ang = (-Math.PI / 2) + (idx * 2 * Math.PI / n);
+        return [cx + Math.cos(ang) * rMax * ratio, cy + Math.sin(ang) * rMax * ratio];
+      };
+      const rings = [0.25, 0.5, 0.75, 1.0].map(ratio => {
+        const pts = SUBJ_ORDER.map((_, i) => pt(i, ratio).map(v => v.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="#cbd5e1" stroke-width="1" />`;
+      }).join('');
+      const axes = SUBJ_ORDER.map((_, i) => {
+        const [x, y] = pt(i, 1);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbd5e1" stroke-width="1" />`;
+      }).join('');
+      const vals = SUBJ_ORDER.map(slug => {
+        const s = bySubject[slug];
+        if (!s || !s.total) return 0;
+        return s.correct / s.total;
+      });
+      const dataPts = vals.map((v, i) => pt(i, Math.max(0.06, v)).map(x => x.toFixed(1)).join(',')).join(' ');
+      const dots = vals.map((v, i) => {
+        const [x, y] = pt(i, Math.max(0.06, v));
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />`;
+      }).join('');
+      const labels = SUBJ_ORDER.map((slug, i) => {
+        const [x, y] = pt(i, 1.24);
+        const s = bySubject[slug];
+        const pctTxt = s && s.total ? `${Math.round((s.correct / s.total) * 100)}%` : '-';
+        return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="800" fill="#1e293b">${SUBJ_META[slug].name} ${pctTxt}</text>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 260 250" width="260" height="250" aria-label="5教科レーダーチャート">
+        ${rings}
+        ${axes}
+        <polygon points="${dataPts}" fill="rgba(37, 99, 235, 0.24)" stroke="#2563eb" stroke-width="2.5" />
+        ${dots}
+        ${labels}
+      </svg>`;
+    }
+
+    function gradeExam() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      const totalQ = examQuestions.length;
+      let correctQ = 0;
+      const bySubject = {};
+      SUBJ_ORDER.forEach(s => { bySubject[s] = { total: 0, correct: 0 }; });
+      const unitMap = {};
+
+      examQuestions.forEach((q, i) => {
+        const ok = userAnswers[i] === q.answer;
+        if (ok) correctQ++;
+        if (bySubject[q.subject]) {
+          bySubject[q.subject].total++;
+          if (ok) bySubject[q.subject].correct++;
+        }
+        const uKey = `${q.subject}::${q.tag}`;
+        if (!unitMap[uKey]) unitMap[uKey] = { subject: q.subject, tag: q.tag, total: 0, wrong: 0 };
+        unitMap[uKey].total++;
+        if (!ok) {
+          unitMap[uKey].wrong++;
+          if (window.DopabenMotivation) {
+            window.DopabenMotivation.addRevengeItem(q);
+          }
+        }
+      });
+
+      const score100 = Math.round((correctQ / Math.max(1, totalQ)) * 100);
+      // 平均55点・標準偏差18点ベースの偏差値目安（35.0〜75.0）
+      const deviation = Number(Math.max(35, Math.min(75, 50 + ((score100 - 55) / 18) * 10)).toFixed(1));
+      const rank = score100 >= 90 ? 'S' : score100 >= 75 ? 'A' : score100 >= 60 ? 'B' : score100 >= 40 ? 'C' : 'D';
+      const comments = {
+        S: '素晴らしい完成度です！この調子で本番レベルの応用問題にも挑戦しましょう。',
+        A: '合格圏内の安定した実力です！下の弱点単元を1つ潰せばS判定が見えてきます。',
+        B: '基礎はしっかり定着しています。間違えた単元の解説を確認して得点力を底上げしましょう。',
+        C: '伸びしろたっぷり！まずは下の「苦手単元ワースト3」から解説＋今日の5問で固めましょう。',
+        D: 'ここからが一気に伸びるチャンスです！間違えた問題は自動でリベンジ登録されたので繰り返し解こう。'
+      };
+
+      const weakUnits = Object.values(unitMap)
+        .filter(u => u.wrong > 0)
+        .sort((a, b) => (b.wrong / b.total) - (a.wrong / a.total) || b.wrong - a.wrong)
+        .slice(0, 3);
+
+      if (window.DopabenMotivation) {
+        window.DopabenMotivation.recordMockExamResult({
+          mode: examModeLabel,
+          totalQ,
+          correctQ,
+          score100,
+          deviation,
+          rank,
+          bySubject,
+          weakUnits
+        });
+      }
+
+      document.getElementById('res-rank-badge').textContent = `判定ランク ${rank}`;
+      document.getElementById('res-comment').textContent = comments[rank];
+      document.getElementById('res-score100').textContent = `${score100}点`;
+      document.getElementById('res-dev').textContent = deviation.toFixed(1);
+      document.getElementById('res-raw').textContent = `${correctQ} / ${totalQ}`;
+      document.getElementById('radar-svg-host').innerHTML = buildRadarSvg(bySubject);
+
+      document.getElementById('subj-bar-list').innerHTML = SUBJ_ORDER.map(slug => {
+        const s = bySubject[slug];
+        const m = SUBJ_META[slug];
+        const txt = s.total ? `${s.correct}/${s.total}問 (${Math.round((s.correct / s.total) * 100)}%)` : '未出題';
+        return `<div class="subj-bar-item">${m.icon} ${m.name}<div style="color:#2563eb;margin-top:2px;">${txt}</div></div>`;
+      }).join('');
+
+      const weakEl = document.getElementById('weak-units-list');
+      if (!weakUnits.length) {
+        weakEl.innerHTML = `<div style="padding:12px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:0.86rem;font-weight:800;">🎉 全問正解！苦手単元はありませんでした！</div>`;
+      } else {
+        weakEl.innerHTML = weakUnits.map((u, idx) => {
+          const m = SUBJ_META[u.subject] || { icon: '📘', app: 'アプリ', url: './' };
+          return `
+            <div class="weak-row">
+              <div>
+                <strong style="font-size:0.9rem;color:#991b1b;">ワースト${idx + 1}：${m.icon} ${esc(u.tag)}</strong>
+                <div style="font-size:0.78rem;color:#7f1d1d;">${u.total}問中 ${u.wrong}問ミス（${m.app}で復習おすすめ）</div>
+              </div>
+              <a href="${m.url}" class="btn-primary" style="padding:7px 13px;font-size:0.78rem;">${m.app}の解説・演習へ →</a>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const revEl = document.getElementById('review-list');
+      revEl.innerHTML = examQuestions.map((q, i) => {
+        const ua = userAnswers[i];
+        const ok = ua === q.answer;
+        const m = SUBJ_META[q.subject] || { icon: '📘', name: '' };
+        const bm = window.DopabenMotivation ? window.DopabenMotivation.getBookmark(q.prompt) : null;
+        return `
+          <div class="review-item ${ok ? 'ok' : 'ng'}" data-rev-idx="${i}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <span class="q-tag" style="margin:0;">Q${i + 1} ${m.icon} ${esc(q.tag)}</span>
+              <strong style="font-size:0.84rem;color:${ok ? '#059669' : '#dc2626'};">${ok ? '⭕ 正解' : '❌ 不正解'}</strong>
+            </div>
+            <div style="font-size:0.92rem;font-weight:800;margin-bottom:6px;">${esc(q.prompt)}</div>
+            <div style="font-size:0.82rem;color:#334155;line-height:1.6;">
+              あなたの解答：<strong>${esc(ua || '未解答')}</strong> ／ 正解：<strong style="color:#059669;">${esc(q.answer)}</strong><br>
+              ${q.explain ? `<span style="color:#475569;">💡 ${esc(q.explain)}</span>` : ''}
+            </div>
+            <div class="memo-row">
+              <button type="button" class="bm-btn ${bm ? 'active' : ''}" data-bm-idx="${i}">${bm ? '⭐ 要復習（登録済）' : '☆ 要復習に追加'}</button>
+              <input type="text" class="memo-input" data-memo-idx="${i}" maxlength="120" value="${esc(bm ? bm.note : '')}" placeholder="ひとことメモ（例：符号ミス注意、三単現のs）">
+              <button type="button" class="bm-btn" data-save-memo="${i}">💾 メモ保存</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      revEl.querySelectorAll('[data-bm-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.bmIdx);
+          const q = examQuestions[idx];
+          const memoInp = revEl.querySelector(`[data-memo-idx="${idx}"]`);
+          const res = window.DopabenMotivation.toggleBookmark({ ...q, note: memoInp ? memoInp.value : '' });
+          btn.classList.toggle('active', res.bookmarked);
+          btn.textContent = res.bookmarked ? '⭐ 要復習（登録済）' : '☆ 要復習に追加';
+        });
+      });
+
+      revEl.querySelectorAll('[data-save-memo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.saveMemo);
+          const q = examQuestions[idx];
+          const memoInp = revEl.querySelector(`[data-memo-idx="${idx}"]`);
+          const bmBtn = revEl.querySelector(`[data-bm-idx="${idx}"]`);
+          window.DopabenMotivation.saveBookmarkNote(q, memoInp ? memoInp.value : '');
+          if (bmBtn) {
+            bmBtn.classList.add('active');
+            bmBtn.textContent = '⭐ 要復習（登録済）';
+          }
+          const orig = btn.textContent;
+          btn.textContent = '✓ 保存しました';
+          setTimeout(() => { btn.textContent = orig; }, 1200);
+        });
+      });
+
+      renderHistory();
+      showView('view-result');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHistory() {
+      const host = document.getElementById('mock-history-list');
+      const hist = window.DopabenMotivation ? window.DopabenMotivation.getMockHistory() : [];
+      if (!hist.length) {
+        host.innerHTML = `<p style="font-size:0.82rem;color:#64748b;margin:0;">まだ受験履歴がありません。上のボタンから最初のミニ模試に挑戦しよう！</p>`;
+        return;
+      }
+      host.innerHTML = hist.slice(0, 8).map(h => `
+        <div class="hist-row">
+          <span><strong>${esc(h.date)}</strong> ｜ ${esc(h.mode)}</span>
+          <span><strong>${h.score100}点</strong>（偏差値 ${Number(h.deviation).toFixed(1)}・判定 <strong>${esc(h.rank)}</strong>・${h.correctQ}/${h.totalQ}問）</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('start-15-btn').addEventListener('click', () => startMockExam(SUBJ_ORDER, 3, 10, '全5教科バランス模試(15問)'));
+    document.getElementById('start-25-btn').addEventListener('click', () => startMockExam(SUBJ_ORDER, 5, 15, '全5教科フルミニ模試(25問)'));
+    document.getElementById('start-custom-btn').addEventListener('click', () => {
+      const checked = Array.from(document.querySelectorAll('#custom-subj-checks input:checked')).map(i => i.value);
+      if (!checked.length) { alert('教科を1つ以上選んでください。'); return; }
+      startMockExam(checked, 5, Math.max(5, checked.length * 3), `カスタム模試(${checked.length}教科)`);
+    });
+    document.getElementById('prev-q-btn').addEventListener('click', () => { if (curIdx > 0) { curIdx--; renderExamQuestion(); } });
+    document.getElementById('next-q-btn').addEventListener('click', () => { if (curIdx < examQuestions.length - 1) { curIdx++; renderExamQuestion(); } });
+    document.getElementById('submit-exam-btn').addEventListener('click', () => {
+      const unans = userAnswers.filter(a => a === null).length;
+      if (unans > 0 && !confirm(`未解答の問題が ${unans} 問あります。このまま採点しますか？`)) return;
+      gradeExam();
+    });
+    document.getElementById('quit-exam-btn').addEventListener('click', () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      showView('view-lobby');
+    });
+    document.getElementById('retry-lobby-btn').addEventListener('click', () => showView('view-lobby'));
+
+    renderHistory();
+  })();
+  </script>
+</body>
+</html>

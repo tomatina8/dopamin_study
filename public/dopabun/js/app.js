@@ -3145,7 +3145,7 @@
     });
 
     // 教師用モーダル
-    document.getElementById('open-teacher-btn').addEventListener('click', openTeacherModal);
+    const _tBtn = document.getElementById('open-teacher-btn'); if (_tBtn) _tBtn.addEventListener('click', openTeacherModal);
     document.getElementById('close-teacher-modal').addEventListener('click', closeTeacherModal);
     document.getElementById('teacher-modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeTeacherModal();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dopaben-allinone-v9';
+const CACHE_NAME = 'dopaben-allinone-v14';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -42,6 +42,20 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       }).catch(() => caches.match(req).then((m) => m || caches.match('/index.html')))
+    );
+    return;
+  }
+
+  // JS/CSSは常に最新を反映するためネットワーク優先（オフライン時はキャッシュへフォールバック）
+  if (/\.(js|css|json)(\?|$)/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req))
     );
     return;
   }

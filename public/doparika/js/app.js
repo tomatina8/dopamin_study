@@ -1243,10 +1243,36 @@
     const hintTxt = document.getElementById('terms-hint-txt');
     if (hintBtn && hintTxt) {
       hintTxt.style.display = 'none';
-      const rd = item.reading || '';
-      hintTxt.textContent = rd ? `読みのヒント：「${rd.slice(0, 2)}…」` : `最初の文字：「${item.term.slice(0, 1)}…」`;
+      const buildScienceHint = (it) => {
+        const term = String(it.term || it.answer || '');
+        const cleanLen = term.replace(/[・（）()\s]/g, '').length;
+        const gMatch = (typeof GLOSSARY !== 'undefined' && Array.isArray(GLOSSARY))
+          ? GLOSSARY.find(g => g.term === term)
+          : null;
+        const parts = [];
+        if (gMatch && gMatch.fieldLabel) {
+          parts.push(`${gMatch.fieldLabel}${gMatch.gradeLabel ? '・' + gMatch.gradeLabel : ''}の重要用語`);
+        } else if (currentUnit && currentUnit.fieldLabel) {
+          parts.push(`${currentUnit.fieldLabel}の重要用語`);
+        }
+        if (cleanLen > 0) parts.push(`全${cleanLen}文字`);
+        if (/[ァ-ヶー]/.test(term) && /[一-龥]/.test(term)) parts.push('漢字＋カタカナ表記');
+        else if (/^[ァ-ヶー・]+$/.test(term)) parts.push('カタカナ表記');
+        else if (/[A-Za-z0-9₀-₉⁺⁻]/.test(term)) parts.push('記号・英数字を含む表記');
+        else if (/^[一-龥・]+$/.test(term)) parts.push('漢字表記');
+        parts.push('誤答を1つ除外しました');
+        return '💡 ヒント：' + parts.join(' ／ ');
+      };
+      hintTxt.textContent = buildScienceHint(item);
       hintBtn.style.display = 'inline-flex';
       hintBtn.onclick = () => {
+        const wrongBtns = Array.from(document.querySelectorAll('#terms-choices .choice-btn'))
+          .filter(b => !b.disabled && b.dataset.val !== item.answer);
+        if (wrongBtns.length) {
+          const drop = wrongBtns[Math.floor(Math.random() * wrongBtns.length)];
+          drop.disabled = true;
+          drop.classList.add('choice-eliminated');
+        }
         hintTxt.style.display = 'inline-block';
         hintBtn.style.display = 'none';
       };

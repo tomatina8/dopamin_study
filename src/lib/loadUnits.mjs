@@ -1,5 +1,5 @@
 /**
- * 既存のドパ勉 JS データ（理科24・数学24・社会24・英文法24 = 計96単元）を
+ * 既存のドパ勉 JS データ（理科24・数学24・社会24・英文法24・国語18 = 計114単元）を
  * Astro のビルド時（SSG）に読み込み、SEO解説ページ用の統一オブジェクトへ変換します。
  * データを二重管理せず、アプリ本体の修正がそのままSEOページへ反映されます。
  */
@@ -66,12 +66,21 @@ export const SUBJECT_META = {
       { file: 'js/data-g3.js', globalName: 'DopabunG3', fieldLabel: '中3文法' },
     ],
   },
+  dopakoku: {
+    slug: 'dopakoku',
+    name: '中学国語（ドパコク）',
+    shortName: '国語',
+    accent: '#e11d48',
+    appUrl: '/dopakoku/',
+    description: '文法・現代文・古文漢文の全18単元を、短文読解の型・接続詞の働き・頻出ミス対策で整理した中学国語の要点解説。',
+    files: [
+      { file: 'js/data-grammar.js', globalName: 'DOPAKOKU_GRAMMAR', fieldLabel: '文法' },
+      { file: 'js/data-modern.js', globalName: 'DOPAKOKU_MODERN', fieldLabel: '現代文' },
+      { file: 'js/data-classic.js', globalName: 'DOPAKOKU_CLASSIC', fieldLabel: '古文・漢文' },
+    ],
+  },
 };
 
-/**
- * データ配置先を自動解決します。
- * 優先順位: 1) 環境変数 DOPABEN_DATA_ROOT  2) ./public  3) ../dopaben-all-in-one-cloudflare-pagesV1.0
- */
 export function resolveDataRoot() {
   const candidates = [
     process.env.DOPABEN_DATA_ROOT,
@@ -90,27 +99,37 @@ export function resolveDataRoot() {
 
 function normalizeUnit(raw, subjectSlug, fieldLabel) {
   const meta = SUBJECT_META[subjectSlug];
+  const isKokugo = subjectSlug === 'dopakoku';
   const lesson = raw.lesson || {};
+  const rawGrade = raw.grade ? String(raw.grade) : '';
+  const grade = rawGrade ? (rawGrade.startsWith('中') ? rawGrade : `中${rawGrade}`) : '';
+
   return {
     subject: subjectSlug,
     subjectName: meta.name,
     subjectShort: meta.shortName,
     accent: meta.accent,
     appUrl: meta.appUrl,
+    isHtml: isKokugo,
     id: String(raw.id || ''),
-    unitLabel: String(raw.unitLabel || ''),
-    grade: raw.grade ? `中${raw.grade}` : '',
-    fieldLabel: fieldLabel || String(raw.field || ''),
+    unitLabel: String(raw.unitLabel || raw.num || ''),
+    grade,
+    fieldLabel: fieldLabel || String(raw.field || raw.domainLabel || ''),
     title: String(raw.title || ''),
     subtitle: String(raw.subtitle || ''),
-    summary: String(lesson.summary || ''),
-    points: Array.isArray(lesson.points) ? lesson.points.map(String) : [],
+    summary: String(isKokugo ? (raw.summary || '') : (lesson.summary || '')),
+    points: Array.isArray(isKokugo ? raw.keyPoints : lesson.points)
+      ? (isKokugo ? raw.keyPoints : lesson.points).map(String)
+      : [],
     formulas: Array.isArray(lesson.formulas) ? lesson.formulas : [],
-    sections: Array.isArray(lesson.sections) ? lesson.sections : [],
+    sections: Array.isArray(isKokugo ? raw.sections : lesson.sections)
+      ? (isKokugo ? raw.sections : lesson.sections)
+      : [],
     table: lesson.table && Array.isArray(lesson.table.headers) && Array.isArray(lesson.table.rows)
       ? lesson.table
       : null,
     pitfall: lesson.pitfall && (lesson.pitfall.bad || lesson.pitfall.good) ? lesson.pitfall : null,
+    mistakes: Array.isArray(raw.mistakes) ? raw.mistakes.map(String) : [],
     examDesc: lesson.examDesc ? String(lesson.examDesc) : '',
     prevUnit: raw.prevUnit || null,
     nextUnit: raw.nextUnit || null,
