@@ -1,48 +1,41 @@
-# ドパ勉 Astro スターターガイド（初心者向け）
+# ドパ勉 Astro版 スターター＆Cloudflare D1設定ガイド (V1.7)
 
-既存の学習アプリ（`dopatan` / `dopabun` / `dopasuu` / `doparika` / `dopashakai`）を **広告なしのまま `public/` に収容** しつつ、同じJSデータから **全96単元のSEO解説ページ** と **保護者向け教材ガイド（アフィリエイト・法的表記対応）** を自動生成するスターターテンプレートです。
+既存の学習アプリ6教科（`dopatan` / `dopabun` / `dopasuu` / `doparika` / `dopashakai` / `dopakoku`）を **広告なしのまま `public/` に収容** しつつ、同じJSデータから **全114単元のSEO解説ページ** と **保護者向け教材ガイド** を自動生成し、**Cloudflare D1 (`DOPABEN_DB`)** で全6教科の詳細進捗・離脱時自動送信・教師用モニター（CSV出力対応）を動かせるテンプレートです。
 
-## 1. 事前準備（初回のみ）
-- **Node.js（LTS版 v18.20以上 または v20/v22）** をインストールしてください（無料）。
-- ターミナルで `node -v` と入力し、バージョンが表示されれば準備OKです。
-
-## 2. セットアップ手順
+## 1. ローカルでの確認手順
 ```bash
-# 1. このフォルダへ移動
 cd dopaben-astro-starter
-
-# 2. Astro本体とサイトマップ機能（無料）をインストール
 npm install
-
-# 3. 既存のドパ勉フォルダからアプリ本体を public/ へコピー
-# （パスはご自身の既存フォルダの場所に合わせて書き換えてください）
-node setup-public.mjs ../dopaben-all-in-one-cloudflare-pagesV1.0
-
-# 4. 96単元のデータが正しく読み込まれるかチェック
-npm run check:units
-
-# 5. ローカルでプレビュー起動（ブラウザで http://localhost:4321 を開く）
-npm run dev
+npm run check:units   # 114単元が読み込まれることを確認
+npm run build         # dist/ に静的サイトを生成
+npm run dev           # http://localhost:4321 でプレビュー
 ```
 
-## 3. 確認できるURL（ローカル環境）
-- `http://localhost:4321/` — 既存のドパ勉トップページ（広告なし）
-- `http://localhost:4321/doparika/` — 既存の理科アプリ（広告なし）
-- `http://localhost:4321/study/` — 自動生成された全96単元の一覧ページ
-- `http://localhost:4321/study/doparika/phy_g1_u1/` — 自動生成された個別単元のSEO解説ページ
-- `http://localhost:4321/guide/best-workbooks/` — 保護者向け比較・アフィリエイト記事テンプレート
-- `http://localhost:4321/legal/privacy/` — プライバシーポリシー・外部送信規律ページ
-- `http://localhost:4321/legal/disclaimer/` — 免責事項・PR表記ページ
+## 2. Cloudflare Workers でのデプロイ＆D1設定手順（推奨）
+1. **GitHubへプッシュ**
+   このフォルダの中身を GitHub リポジトリへプッシュします（動画ファイルは含まれていません）。
+2. **Cloudflare Workers のビルド設定**
+   Cloudflare ダッシュボード → **Workers & Pages** → 対象Worker（例：`dopamin-study`）→ **Settings** → **Build**：
+   - **Build command**: `npm run build`
+   - **Deploy command**: `npx wrangler deploy`
+   - **Node.js バージョン**: `NODE_VERSION = 20`（環境変数）
+3. **Cloudflare D1 データベース作成**
+   左メニュー **Storage & Databases** → **D1 SQL Database** → **Create**：
+   - データベース名：例 `dopaben-db`（既存のD1を流用してもOKです）
+   - テーブル作成SQLは不要です（初回アクセス時に自動作成・V1.14からの自動マイグレーションまで行われます）。
+4. **D1 バインディングの紐づけ（2通りから選択）**
+   - **方法A（管理画面・かんたん）**：対象Workerの **Settings** → **Bindings** → **Add** → **D1 database** を選び、
+     - **Variable name**: `DOPABEN_DB`
+     - **D1 database**: 作成した `dopaben-db` を選択して保存
+   - **方法B（`wrangler.jsonc` に直接書く）**：`wrangler.jsonc` 内の `d1_databases` のコメントを外し、D1画面にある `Database ID` を貼り付けて再プッシュ。
+5. **（任意）環境変数の設定**
+   - `TEACHER_PASSWORD`: 教師用モニターのパスワード（未設定時は初期値 `19781007`）
+   - `GEMINI_API_KEY`: ドパブンの英作文AI添削・ドパスウの写真採点を使う場合に設定
 
-## 4. Cloudflare Pages へのデプロイ設定
-GitHub にプッシュして Cloudflare Pages と連携する際、以下を設定します。
-- **Framework preset**: `Astro`
-- **Build command**: `npm run build`
-- **Build output directory**: `dist`
-- **Node.js バージョン環境変数（推奨）**: `NODE_VERSION` = `20`
+## 3. Cloudflare Pages で運用する場合
+Pages プロジェクトでも `functions/api/*` がそのまま動作します。
+- **Framework preset**: `Astro` / **Build command**: `npm run build` / **Build output directory**: `dist`
+- **Settings** → **Bindings** → **Add** → **D1 database** で Variable name に `DOPABEN_DB` を設定して再デプロイしてください。
 
-## 5. 公開前チェックリスト（法令遵守）
-- [ ] `src/pages/legal/privacy.astro` の `[運営者名・屋号]`・`[お問い合わせメールアドレス]`・`[制定日]` を書き換えた
-- [ ] 実際に導入したASP名・アクセス解析ツール名のみを外部送信規律の表に記載した
-- [ ] アフィリエイトリンクを貼る全ページ上部に `<PrNotice />`（PR表記）が入っている
-- [ ] `src/pages/guide/best-workbooks.astro` の仮リンク（`example.com`）をASP承認済みの正規リンクへ差し替えた
+## 4. 動画ファイル（MP4）について
+配布コアZIPは容量を抑えるため `*/video/` フォルダを除外しています。解説動画を含める場合は、お手元の動画フォルダを `public/dopabun/video/`・`public/dopasuu/video/`・`public/doparika/video/`・`public/dopashakai/video/`・`public/dopakoku/video/` に配置してからデプロイしてください。

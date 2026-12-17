@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dopaben-allinone-v14';
+const CACHE_NAME = 'dopaben-allinone-v18';
 const CORE_ASSETS = [
   '/',
   '/index.html',

@@ -151,12 +151,17 @@ window.DopabenMotivation = (function () {
 
     const readers = {
       dopatan: () => {
-        const raw = localStorage.getItem('dopatan_save_v1');
+        const raw = localStorage.getItem('dopatan_save_v2') || localStorage.getItem('dopatan_save_v1');
         if (!raw) return null;
         const p = JSON.parse(raw);
         const score = Number(p.totalScore || 0);
-        const cleared = !!(p.daily && p.daily.lastDate === today);
-        return { score, cleared };
+        const d = p.daily || {};
+        const cleared = !!(
+          d.lastDate === today ||
+          d.lastCompletedDate === today ||
+          (d.completedByDate && d.completedByDate[today])
+        );
+        return { score, cleared, ptsPerQ: 120 };
       },
       dopabun: () => {
         const raw = localStorage.getItem('dopabun_save_v1');
@@ -185,11 +190,11 @@ window.DopabenMotivation = (function () {
       },
       dopakoku: () => {
         const raw = localStorage.getItem('dopakoku_save_v1');
-        if (!raw) return 0;
-        try {
-          const p = JSON.parse(raw);
-          return p && p.dailyDate === dateKey() && p.dailyDone ? 5 : 0;
-        } catch (e) { return 0; }
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        const score = Number(p.score || 0);
+        const cleared = !!(p && p.dailyDate === today && p.dailyDone);
+        return { score, cleared };
       },
       dopashakai: () => {
         const raw = localStorage.getItem('dopashakai_progress_v1');
@@ -207,9 +212,11 @@ window.DopabenMotivation = (function () {
         const cur = readers[slug]();
         if (!cur) return;
         const prev = snap[slug];
-        if (prev && cur.score > prev.score) {
-          const diffPts = cur.score - prev.score;
-          const estQ = Math.max(1, Math.min(30, Math.round(diffPts / 12)));
+        const prevScore = prev ? Number(prev.score || 0) : 0;
+        if (cur.score > prevScore) {
+          const diffPts = cur.score - prevScore;
+          const unitPts = cur.ptsPerQ || 12;
+          const estQ = Math.max(1, Math.min(30, Math.round(diffPts / unitPts)));
           const day = ensureDay(data, today);
           day.total += estQ;
           day.correct += estQ;
@@ -720,6 +727,7 @@ window.DopabenMotivation = (function () {
   // ===== 全5教科＋ハブ 学習データ引き継ぎ =====
   const TRANSFER_KEYS = [
     KEY,
+    'dopatan_save_v2',
     'dopatan_save_v1',
     'dopabun_save_v1',
     'dopasuu_state_v1',
@@ -778,6 +786,193 @@ window.DopabenMotivation = (function () {
     }
   }
 
+
+  /* =========================================================
+   * V1.16: 離脱時自動同期（ハブ＋全6教科アプリ共通）
+   * visibilitychange / pagehide / beforeunload で sendBeacon + fetch(keepalive) 送信
+   * ========================================================= */
+  const HUB_CID_KEY = 'dopa_rank_cid_hub';
+  const HUB_SYNC_KEY = 'dopa_sync_hub_v3';
+  const HUB_SYNC_API = '/api/hub/ranking';
+  let lastBeaconSig = '';
+  let lastBeaconTs = 0;
+
+  function getHubClientId() {
+    try {
+      let id = localStorage.getItem(HUB_CID_KEY);
+      if (id && id.length >= 6) return id;
+      id = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(HUB_CID_KEY, id);
+      return id;
+    } catch (e) {
+      return 'u_anon_0001';
+    }
+  }
+
+  function readAppProgressForSync(slug) {
+    try {
+      if (slug === 'dopatan') {
+        const p = JSON.parse(localStorage.getItem('dopatan_save_v2') || localStorage.getItem('dopatan_save_v1') || 'null');
+        if (!p) return { score: 0, streak: 0, cleared: 0, total: 2620, wrong: 0 };
+        const cleared = p.mastered
+          ? Object.values(p.mastered).filter(Boolean).length
+          : (p.clearedStages ? Object.values(p.clearedStages).filter(Boolean).length : 0);
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : (p.weak ? Object.keys(p.weak).length : (p.wrong ? Object.keys(p.wrong).length : 0));
+        return { score: Number(p.totalScore || 0), streak: Number((p.daily && p.daily.streak) || 0), cleared, total: 2620, wrong };
+      }
+      if (slug === 'dopabun') {
+        const p = JSON.parse(localStorage.getItem('dopabun_save_v1') || 'null');
+        if (!p) return { score: 0, streak: 0, cleared: 0, total: 24, wrong: 0 };
+        const cleared = p.unitProgress
+          ? Object.values(p.unitProgress).filter(u => u && (u.drill || u.drillDone || u.cleared)).length
+          : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
+        return { score: Number(p.totalScore || 0), streak: Number((p.daily && p.daily.streak) || 0), cleared, total: 24, wrong };
+      }
+      if (slug === 'dopasuu') {
+        const p = JSON.parse(localStorage.getItem('dopasuu_state_v1') || 'null');
+        if (!p) return { score: 0, streak: 0, cleared: 0, total: 24, wrong: 0 };
+        const cleared = p.cleared ? Object.values(p.cleared).filter(Boolean).length : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
+        return { score: Number(p.totalScore || 0), streak: Number((p.daily && p.daily.streak) || 0), cleared, total: 24, wrong };
+      }
+      if (slug === 'doparika') {
+        const p = JSON.parse(localStorage.getItem('doparika_progress_v1') || 'null');
+        if (!p) return { score: 0, streak: 0, cleared: 0, total: 24, wrong: 0 };
+        const cleared = p.cleared ? Object.values(p.cleared).filter(Boolean).length : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
+        return { score: Number(p.totalScore || 0), streak: Number((p.daily && p.daily.streak) || 0), cleared, total: 24, wrong };
+      }
+      if (slug === 'dopashakai') {
+        const p = JSON.parse(localStorage.getItem('dopashakai_progress_v1') || 'null');
+        if (!p) return { score: 0, streak: 0, cleared: 0, total: 24, wrong: 0 };
+        const cleared = p.cleared ? Object.values(p.cleared).filter(Boolean).length : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
+        return { score: Number(p.totalScore || 0), streak: Number((p.daily && p.daily.streak) || 0), cleared, total: 24, wrong };
+      }
+      if (slug === 'dopakoku') {
+        const p = JSON.parse(localStorage.getItem('dopakoku_save_v1') || 'null');
+        if (!p) return { score: 0, streak: 0, cleared: 0, total: 18, wrong: 0, mqSolved: 0 };
+        const cleared = p.clearedUnits ? Object.keys(p.clearedUnits).length : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
+        const mqSolved = p.catStats
+          ? Object.values(p.catStats).reduce((acc, c) => acc + Number((c && c.solved) || 0), 0)
+          : 0;
+        return { score: Number(p.score || 0), streak: Number(p.streak || 0), cleared, total: 18, wrong, mqSolved };
+      }
+    } catch (e) {}
+    return { score: 0, streak: 0, cleared: 0, total: 0, wrong: 0 };
+  }
+
+  function buildProgressPayload() {
+    try { syncFromAppStorages(); } catch (e) {}
+    const subs = APP_SLUGS.map(s => Object.assign({ slug: s }, readAppProgressForSync(s)));
+    const totalScore = subs.reduce((a, b) => a + b.score, 0);
+    const maxAppStreak = Math.max(...subs.map(s => s.streak), 0);
+    const mot = getTodaySummary();
+    const wk = getWeeklyComparison();
+    const hist = getMockHistory();
+    const rev = getRevengeStats();
+    const bms = getBookmarks('all');
+    const streak = Math.max(mot.streak || 0, maxAppStreak);
+    const subjectsDone = subs.filter(s => s.score > 0 || s.cleared > 0 || (s.mqSolved || 0) > 0).length;
+    const speedBest = Math.max(0, ...Object.values((mot.battle && mot.battle.speedBest) || {}));
+    const bossesWon = (mot.battle && Array.isArray(mot.battle.bossesDefeated)) ? mot.battle.bossesDefeated.length : 0;
+
+    const breakdown = {
+      todaySolved: (mot.day && mot.day.total) || 0,
+      weeklySolved: (wk.thisWeek && wk.thisWeek.total) || 0,
+      weeklyAcc: (wk.thisWeek && wk.thisWeek.acc) || 0,
+      revengeCount: rev.totalActive || 0,
+      bookmarkCount: bms.length || 0,
+      bossesWon,
+      speedBest,
+      mockLatest: hist.length ? { score100: hist[0].score100, rank: hist[0].rank, date: hist[0].date } : null
+    };
+    subs.forEach(s => {
+      const entry = { score: s.score, streak: s.streak, cleared: s.cleared, total: s.total, wrong: s.wrong || 0 };
+      if (s.mqSolved != null) entry.mqSolved = s.mqSolved;
+      breakdown[s.slug] = entry;
+    });
+
+    return {
+      clientId: getHubClientId(),
+      streak,
+      score: totalScore,
+      subjectsDone,
+      breakdown
+    };
+  }
+
+  function syncProgressToServer(options) {
+    const opts = options || {};
+    const useBeacon = Boolean(opts.beacon);
+    const force = Boolean(opts.force);
+    try {
+      if (typeof location !== 'undefined' && location.protocol === 'file:') return false;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+      const payload = buildProgressPayload();
+      if (payload.score <= 0 && payload.streak <= 0 && payload.subjectsDone <= 0 && (payload.breakdown.todaySolved || 0) <= 0) {
+        return false;
+      }
+      const sig = JSON.stringify(payload);
+      const now = Date.now();
+      if (!force) {
+        if (lastBeaconSig === sig && (now - lastBeaconTs) < 2000) return false;
+        try {
+          const prev = JSON.parse(localStorage.getItem(HUB_SYNC_KEY) || 'null');
+          if (prev && prev.sig === sig && (now - Number(prev.ts || 0)) < 12 * 60 * 60 * 1000) {
+            return false;
+          }
+        } catch (e) {}
+      }
+
+      lastBeaconSig = sig;
+      lastBeaconTs = now;
+
+      if (useBeacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const blob = new Blob([sig], { type: 'application/json' });
+        const queued = navigator.sendBeacon(HUB_SYNC_API, blob);
+        if (queued) {
+          try { localStorage.setItem(HUB_SYNC_KEY, JSON.stringify({ sig, ts: now })); } catch (e) {}
+          return true;
+        }
+      }
+
+      if (typeof fetch === 'function') {
+        fetch(HUB_SYNC_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: sig,
+          keepalive: true
+        }).then((res) => {
+          if (res && res.ok) {
+            try { localStorage.setItem(HUB_SYNC_KEY, JSON.stringify({ sig, ts: Date.now() })); } catch (e) {}
+          }
+        }).catch(() => {});
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        syncProgressToServer({ beacon: true });
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      syncProgressToServer({ beacon: true });
+    });
+    window.addEventListener('beforeunload', () => {
+      syncProgressToServer({ beacon: true });
+    });
+    window.addEventListener('online', () => {
+      syncProgressToServer({ beacon: false });
+    });
+  }
+
   return {
     APP_SLUGS,
     APP_META,
@@ -811,6 +1006,8 @@ window.DopabenMotivation = (function () {
     setGroupCode,
     exportAllData,
     encodeTransferCode,
-    importAllData
+    importAllData,
+    buildProgressPayload,
+    syncProgressToServer
   };
 })();

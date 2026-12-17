@@ -306,4 +306,7 @@
   window.DopasugakuSound = API;
   window.DoparikaSound = API;
   window.DopashakaiSound = API;
+  window.DopakokuSound = API;
+  window.DopaSound = API;
+  window.SOUND = API;
 })();

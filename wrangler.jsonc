@@ -1,7 +1,19 @@
 {
   "name": "dopamin-study",
+  "main": "./worker.js",
   "compatibility_date": "2026-12-08",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   }
+  // Cloudflare D1 を使う場合は、Cloudflare管理画面（Settings > Bindings）で
+  // 変数名「DOPABEN_DB」を紐づけるか、以下のコメントを外して database_id を記入してください。
+  // ,"d1_databases": [
+  //   {
+  //     "binding": "DOPABEN_DB",
+  //     "database_name": "dopaben-db",
+  //     "database_id": "ここにD1のDatabase IDを貼り付け"
+  //   }
+  // ]
 }

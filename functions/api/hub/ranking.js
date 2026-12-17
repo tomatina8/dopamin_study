@@ -1,17 +1,14 @@
 /**
- * ドパ勉ハブ - 総合ランキング API (V1.13 超軽量・単一KVキー版)
- * 単一KVキー (hub:ranking:rank:board_v1) のみを使用。
- * Edgeキャッシュ(60s) + メモリキャッシュ(15s) + 未変更時KV書込スキップ + クォータ超過フォールバック。
+ * ドパ勉ハブ - 総合ランキング＆詳細進捗同期 API (V1.15 Cloudflare D1版)
+ * D1 バインディング名: DOPABEN_DB
+ * 初回アクセス時にテーブル＆追加カラムを自動作成/移行し、1ユーザー1行で全教科進捗を管理。
  */
 
-const BOARD_KEY = 'hub:ranking:rank:board_v1';
-const CACHE_KEY_URL = 'https://dopaben-hub-ranking-v2.internal/v1/board';
 const MAX_TOP = 50;
-const MAX_STORED = 300;
-const MEM_TTL_MS = 15000;
+const MEM_TTL_MS = 10000;
 
-let memoryBoard = null;
-let memoryBoardTs = 0;
+let schemaReady = false;
+let boardCache = null;
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -44,88 +41,74 @@ function anonTag(clientId) {
   return 'プレイヤー #' + String((h >>> 0) % 10000).padStart(4, '0');
 }
 
-function pruneBoard(boardObj) {
-  const entries = Object.entries(boardObj || {}).filter(([, v]) => v && typeof v === 'object');
-  if (entries.length <= MAX_STORED) return Object.fromEntries(entries);
-  entries.sort((a, b) =>
-    (Number(b[1].score || 0) - Number(a[1].score || 0)) ||
-    (Number(b[1].lastLoginAt || b[1].updatedAt || 0) - Number(a[1].lastLoginAt || a[1].updatedAt || 0))
-  );
-  return Object.fromEntries(entries.slice(0, MAX_STORED));
+function sanitizeBreakdown(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  const intKeys = ['todaySolved', 'weeklySolved', 'weeklyAcc', 'revengeCount', 'bookmarkCount', 'bossesWon', 'speedBest'];
+  for (const k of intKeys) {
+    if (raw[k] != null) out[k] = clampInt(raw[k], 0, 1000000);
+  }
+  if (raw.mockLatest && typeof raw.mockLatest === 'object') {
+    out.mockLatest = {
+      score100: clampInt(raw.mockLatest.score100, 0, 100),
+      rank: String(raw.mockLatest.rank || '').slice(0, 8),
+      date: String(raw.mockLatest.date || '').slice(0, 16)
+    };
+  }
+  const subjs = ['dopatan', 'dopabun', 'dopasuu', 'doparika', 'dopashakai', 'dopakoku'];
+  for (const s of subjs) {
+    const b = raw[s];
+    if (b && typeof b === 'object') {
+      out[s] = {
+        score: clampInt(b.score, 0, 10000000),
+        streak: clampInt(b.streak, 0, 3650),
+        cleared: clampInt(b.cleared, 0, 10000),
+        total: clampInt(b.total, 0, 10000),
+        wrong: clampInt(b.wrong, 0, 10000)
+      };
+      if (b.mqSolved != null) out[s].mqSolved = clampInt(b.mqSolved, 0, 100000);
+    }
+  }
+  return out;
 }
 
-async function readEdgeCache() {
+async function ensureSchema(db) {
+  if (!db || schemaReady) return;
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS hub_players (
+      client_id TEXT PRIMARY KEY,
+      anon_tag TEXT NOT NULL,
+      streak INTEGER NOT NULL DEFAULT 0,
+      score INTEGER NOT NULL DEFAULT 0,
+      subjects_done INTEGER NOT NULL DEFAULT 0,
+      last_login_at INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL DEFAULT 0,
+      progress_json TEXT NOT NULL DEFAULT '{}'
+    )`
+  ).run();
+
+  // V1.14テーブルからの自動マイグレーション
   try {
-    if (typeof caches !== 'undefined' && caches.default) {
-      const cached = await caches.default.match(new Request(CACHE_KEY_URL));
-      if (cached) {
-        const data = await cached.json();
-        if (data && typeof data === 'object') return data;
-      }
+    const info = await db.prepare(`PRAGMA table_info(hub_players)`).all();
+    const cols = new Set(((info && info.results) || []).map((c) => c.name));
+    if (!cols.has('subjects_done')) {
+      await db.prepare(`ALTER TABLE hub_players ADD COLUMN subjects_done INTEGER NOT NULL DEFAULT 0`).run();
+    }
+    if (!cols.has('progress_json')) {
+      await db.prepare(`ALTER TABLE hub_players ADD COLUMN progress_json TEXT NOT NULL DEFAULT '{}'`).run();
     }
   } catch (e) {}
-  return null;
+
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_hub_players_score ON hub_players(score DESC, streak DESC, last_login_at DESC)`).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_hub_players_streak ON hub_players(streak DESC, score DESC, last_login_at DESC)`).run();
+  await db.prepare(`CREATE INDEX IF NOT EXISTS idx_hub_players_login ON hub_players(last_login_at DESC, score DESC)`).run();
+  schemaReady = true;
 }
 
-async function writeEdgeCache(boardObj) {
-  try {
-    if (typeof caches !== 'undefined' && caches.default) {
-      const resp = new Response(JSON.stringify(boardObj), {
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' }
-      });
-      await caches.default.put(new Request(CACHE_KEY_URL), resp);
-    }
-  } catch (e) {}
-}
+const memFallback = new Map();
 
-async function loadBoard(kv, forceKv = false) {
-  const now = Date.now();
-  if (!forceKv && memoryBoard && (now - memoryBoardTs) < MEM_TTL_MS) {
-    return memoryBoard;
-  }
-  if (!forceKv) {
-    const edge = await readEdgeCache();
-    if (edge) {
-      memoryBoard = edge;
-      memoryBoardTs = now;
-      return edge;
-    }
-  }
-  if (kv) {
-    try {
-      const raw = await kv.get(BOARD_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          memoryBoard = parsed;
-          memoryBoardTs = now;
-          await writeEdgeCache(parsed);
-          return parsed;
-        }
-      }
-      memoryBoard = {};
-      memoryBoardTs = now;
-      return {};
-    } catch (e) {
-      if (memoryBoard) return memoryBoard;
-      const edge = await readEdgeCache();
-      if (edge) return edge;
-    }
-  }
-  return memoryBoard || {};
-}
-
-function boardToRecords(boardObj) {
-  return Object.entries(boardObj || {}).map(([cid, obj]) => ({
-    clientId: String((obj && obj.clientId) || cid),
-    anonTag: (obj && obj.anonTag) || anonTag(cid),
-    streak: clampInt(obj && obj.streak, 0, 3650),
-    score: clampInt(obj && obj.score, 0, 50000000),
-    lastLoginAt: Number((obj && (obj.lastLoginAt || obj.updatedAt)) || 0)
-  }));
-}
-
-function buildLeaderboard(records, myClientId) {
+function buildMemoryLeaderboard(myClientId) {
+  const records = Array.from(memFallback.values());
   const byStreak = [...records].sort((a, b) => (b.streak - a.streak) || (b.score - a.score) || (b.lastLoginAt - a.lastLoginAt));
   const byScore = [...records].sort((a, b) => (b.score - a.score) || (b.streak - a.streak) || (b.lastLoginAt - a.lastLoginAt));
 
@@ -158,19 +141,113 @@ function buildLeaderboard(records, myClientId) {
   };
 }
 
+async function fetchD1Board(db, myClientId, forceFresh = false) {
+  const now = Date.now();
+  let base = boardCache;
+  if (forceFresh || !base || (now - base.ts) >= MEM_TTL_MS) {
+    const countRow = await db.prepare(`SELECT COUNT(*) AS cnt FROM hub_players`).first();
+    const totalPlayers = Number((countRow && countRow.cnt) || 0);
+
+    const streakRes = await db.prepare(
+      `SELECT client_id, anon_tag, streak, score FROM hub_players ORDER BY streak DESC, score DESC, last_login_at DESC LIMIT ?`
+    ).bind(MAX_TOP).all();
+
+    const scoreRes = await db.prepare(
+      `SELECT client_id, anon_tag, streak, score FROM hub_players ORDER BY score DESC, streak DESC, last_login_at DESC LIMIT ?`
+    ).bind(MAX_TOP).all();
+
+    base = {
+      totalPlayers,
+      streakTopRaw: (streakRes && streakRes.results) || [],
+      scoreTopRaw: (scoreRes && scoreRes.results) || [],
+      ts: now
+    };
+    boardCache = base;
+  }
+
+  let streakRank = null;
+  let scoreRank = null;
+
+  if (myClientId) {
+    const si = base.streakTopRaw.findIndex((r) => r.client_id === myClientId);
+    const qi = base.scoreTopRaw.findIndex((r) => r.client_id === myClientId);
+    if (si >= 0) streakRank = si + 1;
+    if (qi >= 0) scoreRank = qi + 1;
+
+    if (streakRank === null || scoreRank === null) {
+      const me = await db.prepare(
+        `SELECT streak, score, last_login_at FROM hub_players WHERE client_id = ?`
+      ).bind(myClientId).first();
+
+      if (me) {
+        if (scoreRank === null) {
+          const r1 = await db.prepare(
+            `SELECT COUNT(*) AS ahead FROM hub_players WHERE score > ? OR (score = ? AND streak > ?) OR (score = ? AND streak = ? AND last_login_at > ?)`
+          ).bind(me.score, me.score, me.streak, me.score, me.streak, me.last_login_at).first();
+          scoreRank = Number((r1 && r1.ahead) || 0) + 1;
+        }
+        if (streakRank === null) {
+          const r2 = await db.prepare(
+            `SELECT COUNT(*) AS ahead FROM hub_players WHERE streak > ? OR (streak = ? AND score > ?) OR (streak = ? AND score = ? AND last_login_at > ?)`
+          ).bind(me.streak, me.streak, me.score, me.streak, me.score, me.last_login_at).first();
+          streakRank = Number((r2 && r2.ahead) || 0) + 1;
+        }
+      }
+    }
+  }
+
+  return {
+    totalPlayers: base.totalPlayers,
+    myRank: { streakRank, scoreRank },
+    streakTop: base.streakTopRaw.map((r, i) => ({
+      rank: i + 1,
+      anonTag: r.anon_tag,
+      streak: Number(r.streak || 0),
+      score: Number(r.score || 0),
+      isMe: Boolean(myClientId && r.client_id === myClientId)
+    })),
+    scoreTop: base.scoreTopRaw.map((r, i) => ({
+      rank: i + 1,
+      anonTag: r.anon_tag,
+      streak: Number(r.streak || 0),
+      score: Number(r.score || 0),
+      isMe: Boolean(myClientId && r.client_id === myClientId)
+    }))
+  };
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const clientId = sanitizeClientId(url.searchParams.get('clientId'));
-  const kv = env && env.DOPABEN_KV ? env.DOPABEN_KV : null;
-  const boardObj = await loadBoard(kv, false);
-  const board = buildLeaderboard(boardToRecords(boardObj), clientId);
-  return jsonResponse({
-    ok: true,
-    mode: kv ? 'kv' : 'memory',
-    updatedAt: new Date().toISOString(),
-    ...board
-  });
+  const db = env && env.DOPABEN_DB ? env.DOPABEN_DB : null;
+
+  if (!db) {
+    return jsonResponse({
+      ok: true,
+      mode: 'memory',
+      updatedAt: new Date().toISOString(),
+      ...buildMemoryLeaderboard(clientId)
+    });
+  }
+
+  try {
+    await ensureSchema(db);
+    const board = await fetchD1Board(db, clientId, false);
+    return jsonResponse({
+      ok: true,
+      mode: 'd1',
+      updatedAt: new Date().toISOString(),
+      ...board
+    });
+  } catch (e) {
+    return jsonResponse({
+      ok: false,
+      mode: 'd1',
+      error: 'd1_error',
+      message: String((e && e.message) || e)
+    }, 500);
+  }
 }
 
 export async function onRequestPost(context) {
@@ -189,60 +266,99 @@ export async function onRequestPost(context) {
   }
 
   const action = String(body.action || 'upsert');
-  const kv = env && env.DOPABEN_KV ? env.DOPABEN_KV : null;
-  const boardObj = { ...(await loadBoard(kv, true)) };
+  const db = env && env.DOPABEN_DB ? env.DOPABEN_DB : null;
   const now = Date.now();
-  let dirty = false;
+  const subjectsDone = clampInt(body.subjectsDone, 0, 6);
+  const progressObj = sanitizeBreakdown(body.breakdown);
+  const progressJson = JSON.stringify(progressObj).slice(0, 8192);
 
-  if (action === 'leave' || action === 'delete') {
-    if (boardObj[clientId]) {
-      delete boardObj[clientId];
-      dirty = true;
-    }
-  } else {
-    const streak = clampInt(body.streak, 0, 3650);
-    const score = clampInt(body.score, 0, 50000000);
-    const prev = boardObj[clientId];
-    const prevLogin = prev ? Number(prev.lastLoginAt || prev.updatedAt || 0) : 0;
-    const sameScore = prev && Number(prev.score || 0) === score && Number(prev.streak || 0) === streak;
-    const recentLogin = prevLogin > 0 && (now - prevLogin) < (12 * 60 * 60 * 1000);
-
-    // スコアも継続日数も変わらず、かつ12時間以内に最終ログイン記録済みならKV書込をスキップ
-    if (!(sameScore && recentLogin)) {
-      boardObj[clientId] = {
-        clientId,
-        anonTag: anonTag(clientId),
-        streak,
-        score,
-        lastLoginAt: now,
-        updatedAt: now
-      };
-      dirty = true;
-    }
-  }
-
-  let kvQuotaLimited = false;
-  if (dirty) {
-    const pruned = pruneBoard(boardObj);
-    memoryBoard = pruned;
-    memoryBoardTs = now;
-    await writeEdgeCache(pruned);
-    if (kv) {
-      try {
-        await kv.put(BOARD_KEY, JSON.stringify(pruned));
-      } catch (e) {
-        kvQuotaLimited = true;
+  if (!db) {
+    let skippedWrite = false;
+    if (action === 'leave' || action === 'delete') {
+      memFallback.delete(clientId);
+    } else {
+      const streak = clampInt(body.streak, 0, 3650);
+      const score = clampInt(body.score, 0, 50000000);
+      const prev = memFallback.get(clientId);
+      const sameData = prev && prev.score === score && prev.streak === streak && prev.progressJson === progressJson;
+      const recentLogin = prev && (now - prev.lastLoginAt) < (12 * 60 * 60 * 1000);
+      if (sameData && recentLogin) {
+        skippedWrite = true;
+      } else {
+        memFallback.set(clientId, {
+          clientId,
+          anonTag: anonTag(clientId),
+          streak,
+          score,
+          subjectsDone,
+          progressJson,
+          lastLoginAt: now
+        });
       }
     }
+    return jsonResponse({
+      ok: true,
+      mode: 'memory',
+      skippedWrite,
+      updatedAt: new Date().toISOString(),
+      ...buildMemoryLeaderboard(action === 'leave' ? '' : clientId)
+    });
   }
 
-  const board = buildLeaderboard(boardToRecords(memoryBoard || boardObj), action === 'leave' ? '' : clientId);
-  return jsonResponse({
-    ok: true,
-    mode: kv ? 'kv' : 'memory',
-    kvQuotaLimited,
-    skippedWrite: !dirty,
-    updatedAt: new Date().toISOString(),
-    ...board
-  });
+  try {
+    await ensureSchema(db);
+    let skippedWrite = false;
+
+    if (action === 'leave' || action === 'delete') {
+      await db.prepare(`DELETE FROM hub_players WHERE client_id = ?`).bind(clientId).run();
+      boardCache = null;
+    } else {
+      const streak = clampInt(body.streak, 0, 3650);
+      const score = clampInt(body.score, 0, 50000000);
+      const prev = await db.prepare(
+        `SELECT streak, score, subjects_done, last_login_at, progress_json FROM hub_players WHERE client_id = ?`
+      ).bind(clientId).first();
+
+      const sameData = prev &&
+        Number(prev.score) === score &&
+        Number(prev.streak) === streak &&
+        Number(prev.subjects_done || 0) === subjectsDone &&
+        String(prev.progress_json || '{}') === progressJson;
+      const recentLogin = prev && (now - Number(prev.last_login_at || 0)) < (12 * 60 * 60 * 1000);
+
+      if (sameData && recentLogin) {
+        skippedWrite = true;
+      } else {
+        await db.prepare(
+          `INSERT INTO hub_players (client_id, anon_tag, streak, score, subjects_done, last_login_at, updated_at, progress_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(client_id) DO UPDATE SET
+             anon_tag = excluded.anon_tag,
+             streak = excluded.streak,
+             score = excluded.score,
+             subjects_done = excluded.subjects_done,
+             last_login_at = excluded.last_login_at,
+             updated_at = excluded.updated_at,
+             progress_json = excluded.progress_json`
+        ).bind(clientId, anonTag(clientId), streak, score, subjectsDone, now, now, progressJson).run();
+        boardCache = null;
+      }
+    }
+
+    const board = await fetchD1Board(db, action === 'leave' ? '' : clientId, !skippedWrite);
+    return jsonResponse({
+      ok: true,
+      mode: 'd1',
+      skippedWrite,
+      updatedAt: new Date().toISOString(),
+      ...board
+    });
+  } catch (e) {
+    return jsonResponse({
+      ok: false,
+      mode: 'd1',
+      error: 'd1_error',
+      message: String((e && e.message) || e)
+    }, 500);
+  }
 }

@@ -732,8 +732,10 @@
     });
     document.getElementById('btn-sound')?.addEventListener('click', () => {
       state.soundOn = !state.soundOn;
+      if (window.SOUND && typeof window.SOUND.setSfx === 'function') window.SOUND.setSfx(state.soundOn);
       saveState();
       updateHeader();
+      if (state.soundOn) playSfx('click');
     });
   }
 

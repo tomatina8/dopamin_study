@@ -1,15 +1,15 @@
 /**
- * ドパ勉ハブ - シンプル教師用モニター API (V1.13 超軽量版)
- * 総合ランキングと同一の単一KVキー (hub:ranking:rank:board_v1) を1回だけ kv.get() し、
- * 各プレイヤーの「匿名ID・最終ログイン時間・合計スコア」のみを返す（kv.list 0回）。
+ * ドパ勉ハブ - 教師用モニター API (V1.15 Cloudflare D1 詳細進捗対応版)
+ * D1 バインディング名: DOPABEN_DB
+ * 各プレイヤーの「匿名ID・最終ログイン・合計スコア・継続日数・6教科詳細進捗」を返す。
  */
 
 const DEFAULT_TEACHER_PASSWORD = '19781007';
-const BOARD_KEY = 'hub:ranking:rank:board_v1';
 
+let schemaReady = false;
 let cacheData = null;
 let cacheTs = 0;
-const CACHE_TTL_MS = 20000;
+const CACHE_TTL_MS = 15000;
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -21,14 +21,31 @@ function jsonResponse(data, status = 200) {
   });
 }
 
-function anonTag(rawId) {
-  const str = String(rawId || '');
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return 'プレイヤー #' + String((h >>> 0) % 10000).padStart(4, '0');
+async function ensureSchema(db) {
+  if (!db || schemaReady) return;
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS hub_players (
+      client_id TEXT PRIMARY KEY,
+      anon_tag TEXT NOT NULL,
+      streak INTEGER NOT NULL DEFAULT 0,
+      score INTEGER NOT NULL DEFAULT 0,
+      subjects_done INTEGER NOT NULL DEFAULT 0,
+      last_login_at INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL DEFAULT 0,
+      progress_json TEXT NOT NULL DEFAULT '{}'
+    )`
+  ).run();
+  try {
+    const info = await db.prepare(`PRAGMA table_info(hub_players)`).all();
+    const cols = new Set(((info && info.results) || []).map((c) => c.name));
+    if (!cols.has('subjects_done')) {
+      await db.prepare(`ALTER TABLE hub_players ADD COLUMN subjects_done INTEGER NOT NULL DEFAULT 0`).run();
+    }
+    if (!cols.has('progress_json')) {
+      await db.prepare(`ALTER TABLE hub_players ADD COLUMN progress_json TEXT NOT NULL DEFAULT '{}'`).run();
+    }
+  } catch (e) {}
+  schemaReady = true;
 }
 
 export async function onRequestPost(context) {
@@ -53,33 +70,47 @@ export async function onRequestPost(context) {
     return jsonResponse({ ...cacheData, cached: true });
   }
 
-  const kv = env && env.DOPABEN_KV ? env.DOPABEN_KV : null;
+  const db = env && env.DOPABEN_DB ? env.DOPABEN_DB : null;
   const players = [];
 
-  if (kv) {
+  if (db) {
     try {
-      const raw = await kv.get(BOARD_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          Object.entries(parsed).forEach(([cid, obj]) => {
-            if (!obj || typeof obj !== 'object') return;
-            players.push({
-              anonTag: obj.anonTag || anonTag(obj.clientId || cid),
-              score: Math.max(0, Math.floor(Number(obj.score || 0))),
-              lastLoginAt: Number(obj.lastLoginAt || obj.updatedAt || 0)
-            });
-          });
-        }
+      await ensureSchema(db);
+      const res = await db.prepare(
+        `SELECT anon_tag, score, streak, subjects_done, last_login_at, updated_at, progress_json
+         FROM hub_players
+         ORDER BY last_login_at DESC, score DESC
+         LIMIT 500`
+      ).all();
+      const rows = (res && res.results) || [];
+      for (const r of rows) {
+        let progress = {};
+        try {
+          if (r.progress_json) progress = JSON.parse(r.progress_json);
+        } catch (e) {}
+        players.push({
+          anonTag: String(r.anon_tag || 'プレイヤー #0000'),
+          score: Math.max(0, Math.floor(Number(r.score || 0))),
+          streak: Math.max(0, Math.floor(Number(r.streak || 0))),
+          subjectsDone: Math.max(0, Math.floor(Number(r.subjects_done || 0))),
+          lastLoginAt: Number(r.last_login_at || 0),
+          updatedAt: Number(r.updated_at || r.last_login_at || 0),
+          progress
+        });
       }
-    } catch (e) {}
+    } catch (e) {
+      return jsonResponse({
+        ok: false,
+        error: 'd1_error',
+        message: String((e && e.message) || e)
+      }, 500);
+    }
   }
-
-  players.sort((a, b) => (b.lastLoginAt - a.lastLoginAt) || (b.score - a.score));
 
   const payload = {
     ok: true,
-    kvConnected: Boolean(kv),
+    mode: db ? 'd1' : 'memory',
+    dbConnected: Boolean(db),
     totalPlayers: players.length,
     players,
     generatedAt: new Date().toISOString()

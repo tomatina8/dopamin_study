@@ -31,79 +31,88 @@
     dopatan: () => {
       try {
         const p = JSON.parse(localStorage.getItem('dopatan_save_v2') || localStorage.getItem('dopatan_save_v1') || 'null');
-        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 2620, label: '語' };
+        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 2620, wrong: 0, label: '語' };
         const cleared = p.mastered
           ? Object.values(p.mastered).filter(Boolean).length
           : (p.clearedStages ? Object.values(p.clearedStages).filter(Boolean).length : 0);
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : (p.weak ? Object.keys(p.weak).length : (p.wrong ? Object.keys(p.wrong).length : 0));
         return {
           streak: Number((p.daily && p.daily.streak) || 0),
           maxStreak: Number((p.daily && p.daily.bestStreak) || 0),
           score: Number(p.totalScore || 0),
-          cleared, total: 2620, label: '語'
+          cleared, total: 2620, wrong, label: '語'
         };
-      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 2620, label: '語' }; }
+      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 2620, wrong: 0, label: '語' }; }
     },
     dopabun: () => {
       try {
         const p = JSON.parse(localStorage.getItem('dopabun_save_v1') || 'null');
-        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, label: '単元' };
+        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, wrong: 0, label: '単元' };
         const cleared = p.unitProgress
           ? Object.values(p.unitProgress).filter(u => u && (u.drill || u.drillDone || u.cleared)).length
           : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
         return {
           streak: Number((p.daily && p.daily.streak) || 0),
           maxStreak: Number((p.daily && p.daily.bestStreak) || 0),
           score: Number(p.totalScore || 0),
-          cleared, total: 24, label: '単元'
+          cleared, total: 24, wrong, label: '単元'
         };
-      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, label: '単元' }; }
+      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, wrong: 0, label: '単元' }; }
     },
     dopasuu: () => {
       try {
         const p = JSON.parse(localStorage.getItem('dopasuu_state_v1') || 'null');
-        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, label: '単元' };
+        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, wrong: 0, label: '単元' };
         const cleared = p.cleared ? Object.values(p.cleared).filter(Boolean).length : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
         return {
           streak: Number((p.daily && p.daily.streak) || 0),
           maxStreak: Number((p.daily && p.daily.maxStreak) || 0),
           score: Number(p.totalScore || 0),
-          cleared, total: 24, label: '単元'
+          cleared, total: 24, wrong, label: '単元'
         };
-      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, label: '単元' }; }
+      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, wrong: 0, label: '単元' }; }
     },
     doparika: () => {
       try {
         const p = JSON.parse(localStorage.getItem('doparika_progress_v1') || 'null');
-        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, label: '単元' };
+        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, wrong: 0, label: '単元' };
         const cleared = p.cleared ? Object.values(p.cleared).filter(Boolean).length : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
         return {
           streak: Number((p.daily && p.daily.streak) || 0),
           maxStreak: Number((p.daily && p.daily.maxStreak) || 0),
           score: Number(p.totalScore || 0),
-          cleared, total: 24, label: '単元'
+          cleared, total: 24, wrong, label: '単元'
         };
-      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, label: '単元' }; }
+      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, wrong: 0, label: '単元' }; }
     },
     dopakoku: () => {
       try {
         const p = JSON.parse(localStorage.getItem('dopakoku_save_v1') || 'null');
-        if (!p) return { streak: 0, score: 0, cleared: 0, total: 18 };
+        if (!p) return { streak: 0, score: 0, cleared: 0, total: 18, wrong: 0, mqSolved: 0 };
         const cl = p.clearedUnits ? Object.keys(p.clearedUnits).length : 0;
-        return { streak: Number(p.streak || 0), score: Number(p.score || 0), cleared: cl, total: 18 };
-      } catch (e) { return { streak: 0, score: 0, cleared: 0, total: 18 }; }
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
+        const mqSolved = p.catStats
+          ? Object.values(p.catStats).reduce((acc, c) => acc + Number((c && c.solved) || 0), 0)
+          : 0;
+        return { streak: Number(p.streak || 0), score: Number(p.score || 0), cleared: cl, total: 18, wrong, mqSolved };
+      } catch (e) { return { streak: 0, score: 0, cleared: 0, total: 18, wrong: 0, mqSolved: 0 }; }
     },
     dopashakai: () => {
       try {
         const p = JSON.parse(localStorage.getItem('dopashakai_progress_v1') || 'null');
-        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, label: '単元' };
+        if (!p) return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, wrong: 0, label: '単元' };
         const cleared = p.cleared ? Object.values(p.cleared).filter(Boolean).length : 0;
+        const wrong = Array.isArray(p.wrongIds) ? p.wrongIds.length : 0;
         return {
           streak: Number((p.daily && p.daily.streak) || 0),
           maxStreak: Number((p.daily && p.daily.maxStreak) || 0),
           score: Number(p.totalScore || 0),
-          cleared, total: 24, label: '単元'
+          cleared, total: 24, wrong, label: '単元'
         };
-      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, label: '単元' }; }
+      } catch (e) { return { streak: 0, maxStreak: 0, score: 0, cleared: 0, total: 24, wrong: 0, label: '単元' }; }
     }
   };
 
@@ -111,20 +120,30 @@
     const subs = ['dopatan', 'dopabun', 'dopasuu', 'doparika', 'dopashakai', 'dopakoku'].map(s => ({ slug: s, ...LOCAL_READERS[s]() }));
     const totalScore = subs.reduce((a, b) => a + b.score, 0);
     const maxAppStreak = Math.max(...subs.map(s => s.streak), 0);
-    const mot = window.DopabenMotivation ? window.DopabenMotivation.getTodaySummary() : { streak: 0, activeApps: [], day: { total: 0 } };
+    const mot = window.DopabenMotivation ? window.DopabenMotivation.getTodaySummary() : { streak: 0, activeApps: [], day: { total: 0 }, battle: {} };
     const wk = window.DopabenMotivation ? window.DopabenMotivation.getWeeklyComparison() : { thisWeek: { total: 0, acc: 0 } };
     const hist = window.DopabenMotivation ? window.DopabenMotivation.getMockHistory() : [];
+    const rev = window.DopabenMotivation && window.DopabenMotivation.getRevengeStats ? window.DopabenMotivation.getRevengeStats() : { totalActive: 0 };
+    const bms = window.DopabenMotivation && window.DopabenMotivation.getBookmarks ? window.DopabenMotivation.getBookmarks('all') : [];
     const streak = Math.max(mot.streak || 0, maxAppStreak);
-    const subjectsDone = subs.filter(s => s.score > 0 || s.cleared > 0).length;
+    const subjectsDone = subs.filter(s => s.score > 0 || s.cleared > 0 || (s.mqSolved || 0) > 0).length;
+    const speedBest = Math.max(0, ...Object.values((mot.battle && mot.battle.speedBest) || {}));
+    const bossesWon = (mot.battle && Array.isArray(mot.battle.bossesDefeated)) ? mot.battle.bossesDefeated.length : 0;
 
     const breakdown = {
       todaySolved: (mot.day && mot.day.total) || 0,
       weeklySolved: (wk.thisWeek && wk.thisWeek.total) || 0,
       weeklyAcc: (wk.thisWeek && wk.thisWeek.acc) || 0,
+      revengeCount: rev.totalActive || 0,
+      bookmarkCount: bms.length || 0,
+      bossesWon,
+      speedBest,
       mockLatest: hist.length ? { score100: hist[0].score100, rank: hist[0].rank, date: hist[0].date } : null
     };
     subs.forEach(s => {
-      breakdown[s.slug] = { score: s.score, streak: s.streak, cleared: s.cleared, total: s.total };
+      const entry = { score: s.score, streak: s.streak, cleared: s.cleared, total: s.total, wrong: s.wrong || 0 };
+      if (s.mqSolved != null) entry.mqSolved = s.mqSolved;
+      breakdown[s.slug] = entry;
     });
 
     return { streak, score: totalScore, subjectsDone, subs, breakdown };
@@ -707,7 +726,9 @@
           body: JSON.stringify({
             clientId: cid,
             streak: local.streak,
-            score: local.score
+            score: local.score,
+            subjectsDone: local.subjectsDone,
+            breakdown: local.breakdown
           })
         });
       } else {
@@ -726,10 +747,17 @@
     if (location.protocol === 'file:') return;
     try {
       const local = getHubCombinedStats();
-      if (local.score <= 0 && local.streak <= 0) return;
+      if (local.score <= 0 && local.streak <= 0 && local.subjectsDone <= 0 && (local.breakdown.todaySolved || 0) <= 0) return;
       const cid = getClientId('dopa_rank_cid_hub');
-      const syncKey = 'dopa_sync_hub_v2';
-      const sig = `${cid}:${local.score}:${local.streak}`;
+      const syncKey = 'dopa_sync_hub_v3';
+      const payloadObj = {
+        clientId: cid,
+        streak: local.streak,
+        score: local.score,
+        subjectsDone: local.subjectsDone,
+        breakdown: local.breakdown
+      };
+      const sig = JSON.stringify(payloadObj);
       const now = Date.now();
       try {
         const prev = JSON.parse(localStorage.getItem(syncKey) || 'null');
@@ -740,11 +768,7 @@
       const res = await fetch('/api/hub/ranking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientId: cid,
-          streak: local.streak,
-          score: local.score
-        })
+        body: sig
       });
       if (res && res.ok) {
         try { localStorage.setItem(syncKey, JSON.stringify({ sig, ts: now })); } catch (e) {}
@@ -817,7 +841,7 @@
     }).join('');
   }
 
-  // ===== 3. Simple Teacher Monitor Modal (最終ログイン時間・合計スコアのみ) =====
+  // ===== 3. Teacher Monitor Modal (D1 全教科進捗・詳細モニター＆CSV出力) =====
   let teacherModal = null;
   let teacherPassword = '';
   let teacherServerData = null;
@@ -829,13 +853,13 @@
     teacherModal.id = 'hub-teacher-modal';
     teacherModal.className = 'hub-modal-backdrop';
     teacherModal.innerHTML = `
-      <div class="hub-modal-shell">
+      <div class="hub-modal-shell" style="max-width:980px;">
         <div class="hub-modal-scroll">
           <div class="hm-card">
             <div class="hm-head">
               <div>
-                <h2 class="hm-title">🔒 教師用モニター（最終ログイン・合計スコア）</h2>
-                <p class="hm-sub">各プレイヤーの最終ログイン時間と合計スコアのみを参照できます。</p>
+                <h2 class="hm-title">🔒 教師用モニター（D1 全教科進捗一覧）</h2>
+                <p class="hm-sub">各プレイヤーの最終ログイン・合計スコア・6教科別クリア数/スコア・今週の演習量を確認できます。</p>
               </div>
               <button type="button" id="hub-teacher-close" class="hm-close">閉じる ✕</button>
             </div>
@@ -875,7 +899,7 @@
 
   async function fetchTeacherReport(force) {
     const body = teacherModal.querySelector('#hub-teacher-body');
-    body.innerHTML = `<div style="text-align:center;padding:24px;color:#64748b;">プレイヤーデータを読み込み中…</div>`;
+    body.innerHTML = `<div style="text-align:center;padding:24px;color:#64748b;">D1データベースから生徒進捗を読み込み中…</div>`;
     teacherServerData = null;
     try {
       const res = await fetch('/api/hub/teacher', {
@@ -893,6 +917,47 @@
     renderTeacherDashboard();
   }
 
+  function downloadTeacherCsv(players) {
+    const headers = [
+      '匿名ID', '最終ログイン', '合計スコア', '継続日数', '実施教科数',
+      '英単語(語)', '英単語pt', '英文法(単元)', '英文法pt',
+      '数学(単元)', '数学pt', '理科(単元)', '理科pt',
+      '社会(単元)', '社会pt', '国語(単元)', '国語pt', '国語ミニクイズ解答',
+      '本日解答', '今週解答', '今週正答率(%)', '最新ミニ模試', '60秒ベスト', 'ボス撃破'
+    ];
+    const rows = players.map(p => {
+      const pr = p.progress || {};
+      const g = (k, field) => (pr[k] && pr[k][field] != null) ? pr[k][field] : 0;
+      const mockStr = pr.mockLatest ? `${pr.mockLatest.score100}点(${pr.mockLatest.rank})` : '';
+      return [
+        p.anonTag || '',
+        formatDateTime(p.lastLoginAt),
+        p.score || 0,
+        p.streak || 0,
+        p.subjectsDone || 0,
+        g('dopatan', 'cleared'), g('dopatan', 'score'),
+        g('dopabun', 'cleared'), g('dopabun', 'score'),
+        g('dopasuu', 'cleared'), g('dopasuu', 'score'),
+        g('doparika', 'cleared'), g('doparika', 'score'),
+        g('dopashakai', 'cleared'), g('dopashakai', 'score'),
+        g('dopakoku', 'cleared'), g('dopakoku', 'score'), g('dopakoku', 'mqSolved'),
+        pr.todaySolved || 0,
+        pr.weeklySolved || 0,
+        pr.weeklyAcc || 0,
+        mockStr,
+        pr.speedBest || 0,
+        pr.bossesWon || 0
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+    });
+    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dopaben-progress-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
   function renderTeacherDashboard() {
     const body = teacherModal.querySelector('#hub-teacher-body');
     const sd = teacherServerData;
@@ -901,46 +966,99 @@
 
     if (teacherSort === 'score') {
       players.sort((a, b) => (Number(b.score || 0) - Number(a.score || 0)) || (Number(b.lastLoginAt || 0) - Number(a.lastLoginAt || 0)));
+    } else if (teacherSort === 'streak') {
+      players.sort((a, b) => (Number(b.streak || 0) - Number(a.streak || 0)) || (Number(b.score || 0) - Number(a.score || 0)));
+    } else if (teacherSort === 'weekly') {
+      players.sort((a, b) => (Number((b.progress && b.progress.weeklySolved) || 0) - Number((a.progress && a.progress.weeklySolved) || 0)) || (Number(b.score || 0) - Number(a.score || 0)));
     } else {
       players.sort((a, b) => (Number(b.lastLoginAt || 0) - Number(a.lastLoginAt || 0)) || (Number(b.score || 0) - Number(a.score || 0)));
     }
 
+    const nowTs = Date.now();
+    const active24h = players.filter(p => (nowTs - Number(p.lastLoginAt || 0)) < 24 * 60 * 60 * 1000).length;
+    const avgScore = players.length ? Math.round(players.reduce((s, p) => s + Number(p.score || 0), 0) / players.length) : 0;
+    const totalWeekly = players.reduce((s, p) => s + Number((p.progress && p.progress.weeklySolved) || 0), 0);
+
     const offlineNotice = !onlineOk ? `
       <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:0.8rem;color:#92400e;margin-bottom:12px;">
-        ※ 現在ローカル／オフライン環境のためオンラインデータを取得できません。Cloudflare Pages へデプロイすると各プレイヤーの最終ログイン時間と合計スコアが表示されます。
+        ※ 現在ローカル／オフライン環境のためD1データを取得できません。Cloudflare Pages へデプロイすると各プレイヤーの詳細進捗が表示されます。
       </div>
     ` : '';
 
+    const fmtSubjCell = (pr, slug, unitSuffix) => {
+      const b = pr && pr[slug];
+      if (!b || (b.score === 0 && b.cleared === 0 && !(b.mqSolved > 0))) return '<span style="color:#94a3b8;">-</span>';
+      const prog = slug === 'dopatan' ? `${b.cleared}語` : `${b.cleared}/${b.total || '-'}`;
+      const extra = b.mqSolved ? ` (MQ:${b.mqSolved})` : '';
+      return `<div><strong>${esc(prog)}</strong>${esc(extra)}</div><div style="font-size:0.68rem;color:#64748b;">${Number(b.score || 0).toLocaleString()}pt</div>`;
+    };
+
     body.innerHTML = `
       ${offlineNotice}
+      <div class="hm-stats-4">
+        <div class="hm-stat-chip"><span class="hm-stat-lbl">👥 登録プレイヤー</span><div class="hm-stat-val">${players.length}人</div></div>
+        <div class="hm-stat-chip"><span class="hm-stat-lbl">🟢 24時間以内ログイン</span><div class="hm-stat-val">${active24h}人</div></div>
+        <div class="hm-stat-chip"><span class="hm-stat-lbl">⭐ 平均合計スコア</span><div class="hm-stat-val">${avgScore.toLocaleString()} pt</div></div>
+        <div class="hm-stat-chip"><span class="hm-stat-lbl">📝 全員 今週解答合計</span><div class="hm-stat-val">${totalWeekly.toLocaleString()} 問</div></div>
+      </div>
+
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:0.82rem;font-weight:800;color:#334155;">登録プレイヤー：${players.length}人</span>
           <select id="t-sort-select" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.78rem;font-weight:800;">
             <option value="login" ${teacherSort === 'login' ? 'selected' : ''}>最終ログインが新しい順</option>
             <option value="score" ${teacherSort === 'score' ? 'selected' : ''}>合計スコアが高い順</option>
+            <option value="streak" ${teacherSort === 'streak' ? 'selected' : ''}>継続日数が長い順</option>
+            <option value="weekly" ${teacherSort === 'weekly' ? 'selected' : ''}>今週解答数が多い順</option>
           </select>
         </div>
-        <button type="button" id="hub-teacher-refresh" class="mot-mini-btn">🔄 最新に更新</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="t-csv-btn" class="mot-mini-btn" ${players.length ? '' : 'disabled'}>📥 CSV出力 (${players.length}件)</button>
+          <button type="button" id="hub-teacher-refresh" class="mot-mini-btn">🔄 最新に更新</button>
+        </div>
       </div>
       ${players.length ? `
         <div style="overflow-x:auto;">
           <table class="hm-tbl">
             <thead>
               <tr>
-                <th>プレイヤー（匿名ID）</th>
-                <th>最終ログイン時間</th>
-                <th style="text-align:right;">合計スコア</th>
+                <th>プレイヤー</th>
+                <th>最終ログイン</th>
+                <th>合計 / 継続</th>
+                <th>英単語</th>
+                <th>英文法</th>
+                <th>数学</th>
+                <th>理科</th>
+                <th>社会</th>
+                <th>国語</th>
+                <th>今週 / 模試・バトル</th>
               </tr>
             </thead>
             <tbody>
-              ${players.map(p => `
-                <tr>
-                  <td><strong>${esc(p.anonTag)}</strong></td>
-                  <td style="white-space:nowrap;color:#475569;">${esc(formatDateTime(p.lastLoginAt))}</td>
-                  <td style="text-align:right;white-space:nowrap;"><strong>${Number(p.score || 0).toLocaleString()}</strong> pt</td>
-                </tr>
-              `).join('')}
+              ${players.map(p => {
+                const pr = p.progress || {};
+                const wkTxt = pr.weeklySolved ? `${pr.weeklySolved}問 (${pr.weeklyAcc || 0}%)` : '-';
+                const todayTxt = pr.todaySolved ? `今日:${pr.todaySolved}問` : '';
+                const mockTxt = pr.mockLatest ? `模試:${pr.mockLatest.score100}点(${pr.mockLatest.rank})` : '';
+                const btlTxt = (pr.speedBest || pr.bossesWon) ? `60s:${pr.speedBest || 0} / ボス:${pr.bossesWon || 0}` : '';
+                return `
+                  <tr>
+                    <td style="white-space:nowrap;"><strong>${esc(p.anonTag)}</strong><div style="font-size:0.68rem;color:#64748b;">${p.subjectsDone || 0}/6教科</div></td>
+                    <td style="white-space:nowrap;color:#475569;">${esc(formatDateTime(p.lastLoginAt))}</td>
+                    <td style="white-space:nowrap;"><strong>${Number(p.score || 0).toLocaleString()} pt</strong><div style="font-size:0.68rem;color:#ea580c;">🔥 ${Number(p.streak || 0)}日</div></td>
+                    <td>${fmtSubjCell(pr, 'dopatan')}</td>
+                    <td>${fmtSubjCell(pr, 'dopabun')}</td>
+                    <td>${fmtSubjCell(pr, 'dopasuu')}</td>
+                    <td>${fmtSubjCell(pr, 'doparika')}</td>
+                    <td>${fmtSubjCell(pr, 'dopashakai')}</td>
+                    <td>${fmtSubjCell(pr, 'dopakoku')}</td>
+                    <td style="font-size:0.72rem;color:#334155;white-space:nowrap;">
+                      <div>${esc(wkTxt)} ${esc(todayTxt)}</div>
+                      ${mockTxt ? `<div style="color:#0d9488;font-weight:700;">${esc(mockTxt)}</div>` : ''}
+                      ${btlTxt ? `<div style="color:#475569;">${esc(btlTxt)}</div>` : ''}
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -955,6 +1073,8 @@
     if (refBtn) refBtn.addEventListener('click', () => fetchTeacherReport(true));
     const sortSel = body.querySelector('#t-sort-select');
     if (sortSel) sortSel.addEventListener('change', () => { teacherSort = sortSel.value; renderTeacherDashboard(); });
+    const csvBtn = body.querySelector('#t-csv-btn');
+    if (csvBtn) csvBtn.addEventListener('click', () => downloadTeacherCsv(players));
   }
 
   // ===== 4. ⭐ マイ苦手帳モーダル（要復習ブックマーク＆ひとことメモ） =====
